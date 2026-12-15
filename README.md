@@ -66,8 +66,8 @@ To compare them, [switch one project reference](docs/client-generation.md#compar
 The full solution was verified with **SDK 11.0.101 and the ASP.NET Core 8 runtime**. SDK 8.0.420 cannot load the `.slnx` file or initialize the optional source generator. With that SDK, use the [individual project commands](docs/client-generation.md#sdk-and-runtime).
 
 ```sh
-dotnet build dotnet-api-example.slnx -c Release
-dotnet test dotnet-api-example.slnx -c Release --no-build
+dotnet build dotnet-api-gateway.slnx -c Release
+dotnet test dotnet-api-gateway.slnx -c Release --no-build
 ```
 
 The [xUnit tests](tests/UnitTests/) cover order state transitions, repository queries and gateway response handling. The [HTTP walkthrough](docs/walkthrough.md) checks client registration, query forwarding and error responses across service boundaries.

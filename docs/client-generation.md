@@ -79,8 +79,8 @@ The hashes should match. For the CLI variant, use the same Refitter version as t
 ```powershell
 .\src\OrdersApi.Client.Cli\generate.ps1
 git diff -- src/OrdersApi.Client.Cli/Generated/Output.cs
-dotnet build dotnet-api-example.slnx -c Release
-dotnet test dotnet-api-example.slnx -c Release --no-build
+dotnet build dotnet-api-gateway.slnx -c Release
+dotnet test dotnet-api-gateway.slnx -c Release --no-build
 ```
 
 Review the generated CLI file with the snapshots. Correct the schema or generator configuration if the output is wrong. Always regenerate the output from its inputs. Keep `obj/` out of Git. Finish with the [HTTP checks](walkthrough.md) against the updated provider.

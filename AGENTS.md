@@ -1,4 +1,4 @@
-# dotnet-api-example
+# dotnet-api-gateway
 
 Use English for documentation, code comments, API descriptions, sample data and commit messages. Keep agent instructions concise.
 `CLAUDE.md` imports this file. Keep shared rules here.
@@ -32,8 +32,8 @@ Keep exactly one client `ProjectReference` in `src/ApiGateway/ApiGateway.csproj`
 Run from the repo root. Full solution tested with SDK 11.0.101 and .NET 8 runtime.
 
 ```powershell
-dotnet build dotnet-api-example.slnx -c Release
-dotnet test dotnet-api-example.slnx -c Release --no-build
+dotnet build dotnet-api-gateway.slnx -c Release
+dotnet test dotnet-api-gateway.slnx -c Release --no-build
 ```
 
 Refitter.SourceGenerator 2.4.5 fails with CS8784 on SDK 8.0.420. On that SDK, check individual projects.
