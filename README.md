@@ -70,7 +70,15 @@ dotnet build dotnet-api-gateway.slnx -c Release
 dotnet test dotnet-api-gateway.slnx -c Release --no-build
 ```
 
-The [xUnit tests](tests/UnitTests/) cover order validation, state transitions, repository queries, gateway responses and HTTP retries. The [HTTP walkthrough](docs/walkthrough.md) checks client registration, query forwarding and error responses across service boundaries.
+The [unit tests](tests/UnitTests/) cover order transitions, product search, stock updates, validation, gateway errors and HTTP retries.
+
+The [integration tests](tests/IntegrationTests/) run the three applications in memory with xUnit and `WebApplicationFactory`. Requests pass through the generated Refit client or the configured YARP routes. Each test starts with fresh data. You can run the suite without Docker, listening ports or a separate server process.
+
+```sh
+dotnet test tests/IntegrationTests/IntegrationTests.csproj -c Release
+```
+
+The [OpenAPI tests](tests/IntegrationTests/OpenApiTests.cs) compare the live OrdersApi document with each of the three client snapshots. If a snapshot differs, [review the contract change](docs/client-generation.md#review-a-contract-change) before regenerating clients. To try the same routes over local sockets, follow the [HTTP walkthrough](docs/walkthrough.md).
 
 ## Error responses
 

@@ -10,4 +10,6 @@
   <Project Path="src/ProductsApi/ProductsApi.csproj" Id="968421de-258f-4440-a640-1bc515729ca2" />
   <Project Path="tests/UnitTests/ApiGateway.UnitTests/ApiGateway.UnitTests.csproj" Id="c3d4e5f6-a7b8-9012-cdef-123456789012" />
   <Project Path="tests/UnitTests/OrdersApi.UnitTests/OrdersApi.UnitTests.csproj" Id="d4e5f6a7-b8c9-0123-defa-234567890123" />
+  <Project Path="tests/UnitTests/ProductsApi.UnitTests/ProductsApi.UnitTests.csproj" />
+  <Project Path="tests/IntegrationTests/IntegrationTests.csproj" />
 </Solution>

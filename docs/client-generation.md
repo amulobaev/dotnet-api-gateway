@@ -14,11 +14,11 @@ Use the default to keep generated code out of source control. The CLI variant is
 
 ## SDK and runtime
 
-The target framework and the compiler are separate choices. All eight projects target `net8.0`. Use `dotnet --version` and `dotnet --list-runtimes` to check the selected SDK and installed runtimes.
+The target framework and the compiler are separate choices. All projects target `net8.0`. Use `dotnet --version` and `dotnet --list-runtimes` to check the selected SDK and installed runtimes.
 
 | Environment checked | Result |
 | --- | --- |
-| SDK 11.0.101 with ASP.NET Core runtime 8.0.34 | Full Release build, both test projects and the filtered gateway request with each client passed. |
+| SDK 11.0.101 with ASP.NET Core runtime 8.0.34 | The full Release build and all four test projects passed. The integration suite also passed with each of the three client references. |
 | SDK 8.0.420 | The default gateway builds as an individual project. This SDK rejects the solution format with MSB4068 and the source generator fails to initialize with CS8784. |
 
 With SDK 8.0.420, keep the default gateway reference and build the individual projects before starting the services.
@@ -29,6 +29,8 @@ dotnet build src/ProductsApi/ProductsApi.csproj -c Release
 dotnet build src/ApiGateway/ApiGateway.csproj -c Release
 dotnet test tests/UnitTests/OrdersApi.UnitTests/OrdersApi.UnitTests.csproj -c Release
 dotnet test tests/UnitTests/ApiGateway.UnitTests/ApiGateway.UnitTests.csproj -c Release
+dotnet test tests/UnitTests/ProductsApi.UnitTests/ProductsApi.UnitTests.csproj -c Release
+dotnet test tests/IntegrationTests/IntegrationTests.csproj -c Release
 ```
 
 ## Compare clients
@@ -48,6 +50,18 @@ dotnet run --project src/ApiGateway -c Release --launch-profile http
 ```
 
 Keep [the registration](../src/ApiGateway/OrdersClientRegistration.cs) unchanged. All variants use `AddRefitGeneratedClient<IOrdersApi>()`, the `Services:Orders:BaseUrl` setting and the same resilience handler. Switching the registration or the endpoint at the same time would make it harder to isolate a generator difference.
+
+## Check for contract drift
+
+Run the contract tests from the repository root.
+
+```sh
+dotnet test tests/IntegrationTests/IntegrationTests.csproj -c Release --filter FullyQualifiedName~OpenApiTests
+```
+
+The test project copies each client's `swagger.json` into its output directory under a separate name. The tests request the document from OrdersApi in memory and compare parsed JSON. Whitespace and object property order do not affect the result. Array order and changes to descriptions, operations or constraints do.
+
+A failure identifies the client snapshot to inspect. This check detects a difference, including an additive change. Review the diff to determine whether consumers need code changes. A passing snapshot check alone cannot prove that the CLI output was regenerated. Run the HTTP tests with that client selected to exercise it.
 
 ## Review a contract change
 

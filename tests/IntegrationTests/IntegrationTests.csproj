@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="10.1.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.34" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ApiGateway\ApiGateway.csproj" />
+    <ProjectReference Include="..\..\src\OrdersApi\OrdersApi.csproj" />
+    <ProjectReference Include="..\..\src\ProductsApi\ProductsApi.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../src/OrdersApi.Client.Generated/swagger.json" Link="Contracts/Generated.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/OrdersApi.Client.Cli/swagger.json" Link="Contracts/Cli.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/OrdersApi.Client.SourceGenerator/swagger.json" Link="Contracts/SourceGenerator.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -44,9 +44,13 @@ dotnet build src/OrdersApi.Client.Cli/OrdersApi.Client.Cli.csproj -c Release
 dotnet build src/ProductsApi/ProductsApi.csproj -c Release
 dotnet test tests/UnitTests/ApiGateway.UnitTests/ApiGateway.UnitTests.csproj -c Release
 dotnet test tests/UnitTests/OrdersApi.UnitTests/OrdersApi.UnitTests.csproj -c Release
+dotnet test tests/UnitTests/ProductsApi.UnitTests/ProductsApi.UnitTests.csproj -c Release
+dotnet test tests/IntegrationTests/IntegrationTests.csproj -c Release
 ```
 
-Use xUnit and Moq's `Mock<IOrdersApi>` for gateway controller tests.
+Use xUnit and Moq's `Mock<IOrdersApi>` for gateway controller unit tests.
+Run `tests/IntegrationTests` for the HTTP paths through Refit and YARP. Keep provider data isolated
+per test. The OpenAPI checks compare the running OrdersApi document with all three snapshots.
 After DI or generator changes, run OrdersApi and ApiGateway per README. Compare
 `Invoke-RestMethod 'http://localhost:5062/api/orders?status=Pending'` with the same request on port 5041
 to verify client resolution and query forwarding.
