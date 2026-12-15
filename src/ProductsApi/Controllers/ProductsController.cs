@@ -8,7 +8,7 @@ namespace ProductsApi.Controllers;
 /// <summary>Manage products.</summary>
 [ApiController]
 [Route("api/products")]
-[Produces("application/json")]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, "application/problem+json")]
 [Tags("Products")]
 public class ProductsController : ControllerBase
 {
@@ -25,7 +25,8 @@ public class ProductsController : ControllerBase
     /// <param name="inStock">Use true for in-stock products or false for out-of-stock products. Omit to include both.</param>
     /// <param name="search">Search the product name, description or SKU.</param>
     [HttpGet]
-    [ProducesResponseType<IEnumerable<ProductSummaryDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<IEnumerable<ProductSummaryDto>>(StatusCodes.Status200OK, "application/json")]
     public IActionResult GetProducts(
         [FromQuery] Guid? categoryId,
         [FromQuery] bool? inStock,
@@ -38,19 +39,22 @@ public class ProductsController : ControllerBase
     /// <summary>Get a product by ID</summary>
     /// <param name="id">Product ID.</param>
     [HttpGet("{id:guid}")]
-    [ProducesResponseType<ProductDetailDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProductDetailDto>(StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     public IActionResult GetProduct(Guid id)
     {
         var product = _repository.GetById(id);
-        return product is null ? NotFound() : Ok(ToDetail(product));
+        return product is null
+            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Product not found.")
+            : Ok(ToDetail(product));
     }
 
     /// <summary>Create a product</summary>
     /// <param name="request">Details of the new product.</param>
     [HttpPost]
-    [ProducesResponseType<ProductDetailDto>(StatusCodes.Status201Created)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType, "application/problem+json")]
+    [ProducesResponseType<ProductDetailDto>(StatusCodes.Status201Created, "application/json")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     public IActionResult CreateProduct([FromBody] CreateProductRequest request)
     {
         var product = new Product
@@ -71,8 +75,10 @@ public class ProductsController : ControllerBase
     /// <param name="id">Product ID.</param>
     /// <param name="request">Fields to update. Null values leave existing fields unchanged.</param>
     [HttpPut("{id:guid}")]
-    [ProducesResponseType<ProductDetailDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType, "application/problem+json")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProductDetailDto>(StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     public IActionResult UpdateProduct(Guid id, [FromBody] UpdateProductRequest request)
     {
         var product = _repository.Update(id, p =>
@@ -83,19 +89,25 @@ public class ProductsController : ControllerBase
             if (request.CategoryId  is not null) p.CategoryId  = request.CategoryId.Value;
         });
 
-        return product is null ? NotFound() : Ok(ToDetail(product));
+        return product is null
+            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Product not found.")
+            : Ok(ToDetail(product));
     }
 
     /// <summary>Set the stock quantity</summary>
     /// <param name="id">Product ID.</param>
     /// <param name="request">New total quantity in stock.</param>
     [HttpPut("{id:guid}/stock")]
-    [ProducesResponseType<ProductDetailDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType, "application/problem+json")]
+    [ProducesResponseType<ProductDetailDto>(StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     public IActionResult UpdateStock(Guid id, [FromBody] UpdateStockRequest request)
     {
         var product = _repository.Update(id, p => p.StockQuantity = request.Quantity);
-        return product is null ? NotFound() : Ok(ToDetail(product));
+        return product is null
+            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Product not found.")
+            : Ok(ToDetail(product));
     }
 
     // ── helpers ────────────────────────────────────────────────────────────────

@@ -1,6 +1,3 @@
-using OrdersApi.Client;
-using Refit;
-
 namespace ApiGateway;
 
 public class Program
@@ -20,13 +17,11 @@ public class Program
 
     private static void ConfigureServices(WebApplicationBuilder builder)
     {
-        builder.Services.AddControllers();
+        builder.Services.AddProblemDetails();
+        builder.Services.AddControllers(options => options.Filters.Add<OrdersApiExceptionFilter>());
         builder.Services.AddSwaggerGen();
 
-        builder.Services.AddRefitGeneratedClient<IOrdersApi>()
-            .ConfigureHttpClient(c =>
-                c.BaseAddress = new Uri(builder.Configuration["Services:Orders:BaseUrl"]!))
-            .AddStandardResilienceHandler();
+        builder.Services.AddOrdersClient(new Uri(builder.Configuration["Services:Orders:BaseUrl"]!));
 
         builder.Services.AddReverseProxy()
             .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
@@ -34,6 +29,12 @@ public class Program
 
     private static void ConfigureApp(WebApplication app)
     {
+        // Keep error responses in JSON even when a client asks for HTML.
+        app.UseExceptionHandler(handler => handler.Run(context =>
+            Results.Problem(statusCode: StatusCodes.Status500InternalServerError).ExecuteAsync(context)));
+        app.UseStatusCodePages(status =>
+            Results.Problem(statusCode: status.HttpContext.Response.StatusCode).ExecuteAsync(status.HttpContext));
+
         if (app.Environment.IsDevelopment())
         {
             app.UseSwagger();

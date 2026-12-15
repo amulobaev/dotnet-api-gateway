@@ -59,16 +59,17 @@ public class OrdersControllerTests
 
         var result = _sut.GetOrder(Guid.NewGuid());
 
-        Assert.IsType<NotFoundResult>(result);
+        AssertProblem(result, 404);
     }
 
     [Fact]
     public void CreateOrder_Returns201_AndPersistsOrder()
     {
-        var request = new CreateOrderRequest(Guid.NewGuid(),
-        [
-            new OrderLineDto(Guid.NewGuid(), 2, 99.99)
-        ]);
+        var request = new CreateOrderRequest
+        {
+            CustomerId = Guid.NewGuid(),
+            Lines = [new OrderLineDto { ProductId = Guid.NewGuid(), Quantity = 2, UnitPrice = 99.99 }]
+        };
         _repo.Setup(x => x.Add(It.IsAny<Order>())).Returns<Order>(o => o);
 
         var result = _sut.CreateOrder(request);
@@ -108,7 +109,7 @@ public class OrdersControllerTests
 
         var result = _sut.UpdateStatus(order.Id, new UpdateStatusRequest(to));
 
-        Assert.IsType<ConflictObjectResult>(result);
+        AssertProblem(result, 409);
         _repo.Verify(x => x.UpdateStatus(It.IsAny<Guid>(), It.IsAny<OrderStatus>()), Times.Never);
     }
 
@@ -119,7 +120,7 @@ public class OrdersControllerTests
 
         var result = _sut.UpdateStatus(Guid.NewGuid(), new UpdateStatusRequest(TargetOrderStatus.Confirmed));
 
-        Assert.IsType<NotFoundResult>(result);
+        AssertProblem(result, 404);
     }
 
     [Theory]
@@ -146,7 +147,7 @@ public class OrdersControllerTests
 
         var result = _sut.CancelOrder(order.Id);
 
-        Assert.IsType<ConflictObjectResult>(result);
+        AssertProblem(result, 409);
         _repo.Verify(x => x.UpdateStatus(It.IsAny<Guid>(), It.IsAny<OrderStatus>()), Times.Never);
     }
 
@@ -157,7 +158,16 @@ public class OrdersControllerTests
 
         var result = _sut.CancelOrder(Guid.NewGuid());
 
-        Assert.IsType<NotFoundResult>(result);
+        AssertProblem(result, 404);
+    }
+
+    private static void AssertProblem(IActionResult result, int status)
+    {
+        var response = Assert.IsType<ObjectResult>(result);
+        var problem = Assert.IsType<ProblemDetails>(response.Value);
+        Assert.Equal(status, response.StatusCode);
+        Assert.Equal(status, problem.Status);
+        Assert.False(string.IsNullOrWhiteSpace(problem.Title));
     }
 
     private static Order MakeOrder(OrderStatus status) => new()

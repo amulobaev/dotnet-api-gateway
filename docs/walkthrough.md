@@ -66,24 +66,72 @@ With the seed data, expect four products in stock and two categories. Here the p
 
 ## Check how errors cross the boundary
 
+Inspect the HTTP status, the `Content-Type` header and the JSON body together. For these API errors the media type is `application/problem+json`. Use the HTTP status for program logic. Error messages are for people and can change.
+
+| Status | Response type | Example |
+| --- | --- | --- |
+| 400 | `ValidationProblemDetails` | An order line has an invalid quantity. The `errors` map identifies the field. |
+| 404 | `ProblemDetails` | No order exists with that ID, or the route does not exist. |
+| 405 / 415 | `ProblemDetails` | The endpoint rejects the HTTP method or request media type. |
+| 409 | `ProblemDetails` | An order has shipped and can no longer be cancelled. |
+| 500 | `ProblemDetails` | A service encountered an unexpected exception. |
+| 502 / 503 / 504 | `ProblemDetails` | The gateway could not reach a provider, its circuit breaker was open, or the request timed out. |
+
 The third seeded order has already shipped. Try cancelling it through the gateway.
 
 ```powershell
 curl.exe -i -X DELETE http://localhost:5062/api/orders/aaaaaaaa-0000-0000-0000-000000000003
 ```
 
-On Linux or macOS, use `curl` in place of `curl.exe`. Expect HTTP 409. The provider rejects the transition and the gateway maps the Refit exception to a conflict response.
+On Linux or macOS, use `curl` in place of `curl.exe`. Expect HTTP 409. The provider rejects the transition. The gateway returns a public problem response with these fields. A request-specific trace ID may also be present.
 
-A second example exposes a gap in the current implementation. Use the same terminal for both requests.
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+  "title": "The order cannot be changed in its current state.",
+  "status": 409
+}
+```
+
+Next, submit an empty order to each endpoint. Use the same terminal so that `$provider` and `$gateway` still refer to the running services.
 
 ```powershell
 $body = '{"customerId":"11111111-0000-0000-0000-000000000001","lines":[]}'
 foreach ($base in $provider, $gateway) {
     $response = Invoke-WebRequest -Method Post -Uri "$base/api/orders" -Body $body -ContentType 'application/json' -SkipHttpErrorCheck
-    "$base returned $($response.StatusCode)"
+    if ([string]$response.Headers['Content-Type'] -notlike 'application/problem+json*') {
+        throw "Expected a problem response from $base"
+    }
+    $problem = $response.Content | ConvertFrom-Json
+    if ($response.StatusCode -ne 400 -or !$problem.errors.Lines) {
+        throw "Expected a validation error for Lines from $base"
+    }
+    $problem.errors.Lines
 }
 ```
 
-OrdersApi returns 400 for an empty list. The gateway currently returns 500 because its create action leaves the downstream validation exception unhandled. This is a useful regression case for a future integration test. The public API should report a client input error without exposing internal exception details.
+Both endpoints return HTTP 400. Compare the field names in `errors`, since the exact messages can differ. The gateway validates the generated request model before forwarding. If OrdersApi rejects a line that passed those checks, the gateway returns the provider's field errors without copying its internal diagnostics.
+
+| Input | Expected result |
+| --- | --- |
+| Empty order | HTTP 400 with `Lines` |
+| Null first line | HTTP 400 with `Lines[0]` |
+| Quantity below one | HTTP 400 with `Lines[0].Quantity` |
+| Negative unit price | HTTP 400 with `Lines[0].UnitPrice` |
+| One item with a zero price | HTTP 201 with a zero total |
+
+The stock route uses YARP. ProductsApi accepts zero stock and rejects a negative quantity. The following check verifies that a rejected update leaves the original stock intact.
+
+```powershell
+$product = "$gateway/api/products/dddddddd-0000-0000-0000-000000000001"
+$before = (Invoke-RestMethod $product).stockQuantity
+$response = Invoke-WebRequest -Method Put -Uri "$product/stock" -ContentType 'application/json' -Body '{"quantity":-1}' -SkipHttpErrorCheck
+$after = (Invoke-RestMethod $product).stockQuantity
+if ($response.StatusCode -ne 400 -or $before -ne $after) {
+    throw 'The service should reject negative stock without modifying the product.'
+}
+```
+
+To check a transport failure, stop ProductsApi and request `GET /api/products` through the gateway. With the local destination offline, expect HTTP 502 and a problem response. Restart ProductsApi to restore the route.
 
 Press `Ctrl+C` in each service terminal when finished.

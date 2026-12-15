@@ -51,7 +51,7 @@ Press `Ctrl+C` in each terminal to stop the services.
 
 ## Compare three ways to generate the same client
 
-Refitter reads the [OrdersApi schema](src/OrdersApi.Client.Generated/swagger.json) and generates the `IOrdersApi` interface and DTOs. Refit generates the HTTP implementation. All three projects use the same [gateway registration](src/ApiGateway/Program.cs).
+Refitter reads the [OrdersApi schema](src/OrdersApi.Client.Generated/swagger.json) and generates the `IOrdersApi` interface and DTOs. Refit generates the HTTP implementation. All three projects use the same [gateway registration](src/ApiGateway/OrdersClientRegistration.cs).
 
 | Client project | When generation runs | What goes into Git |
 | --- | --- | --- |
@@ -70,10 +70,14 @@ dotnet build dotnet-api-gateway.slnx -c Release
 dotnet test dotnet-api-gateway.slnx -c Release --no-build
 ```
 
-The [xUnit tests](tests/UnitTests/) cover order state transitions, repository queries and gateway response handling. The [HTTP walkthrough](docs/walkthrough.md) checks client registration, query forwarding and error responses across service boundaries.
+The [xUnit tests](tests/UnitTests/) cover order validation, state transitions, repository queries, gateway responses and HTTP retries. The [HTTP walkthrough](docs/walkthrough.md) checks client registration, query forwarding and error responses across service boundaries.
+
+## Error responses
+
+The APIs use `application/problem+json`. A `ProblemDetails` response describes the failure with an HTTP status and a title. For invalid input, `ValidationProblemDetails` adds an `errors` map keyed by field name. [Try the error examples](docs/walkthrough.md#check-how-errors-cross-the-boundary) to see how the gateway handles validation, conflicts and unavailable services.
 
 ## Limits of the example
 
 - All services run locally without authentication or persistent storage.
-- The default resilience policy can retry order creation after a transient failure. The sample has no duplicate protection.
-- An empty order currently returns HTTP 400 from OrdersApi and HTTP 500 through the gateway. The [error handling walkthrough](docs/walkthrough.md#check-how-errors-cross-the-boundary) reproduces the difference.
+- The gateway retries transient failures on order reads. It sends POST, PUT and DELETE requests once. A caller that resubmits a POST can still create duplicate orders.
+- The sample does not check whether ordered products exist in the catalog.

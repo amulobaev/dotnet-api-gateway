@@ -8,7 +8,8 @@
   "generateXmlDocCodeComments": true,
   "codeGeneratorSettings": {
     "excludedTypeNames": [
-      "ProblemDetails"
+      "ProblemDetails",
+      "ValidationProblemDetails"
     ]
   },
   "additionalNamespaces": [

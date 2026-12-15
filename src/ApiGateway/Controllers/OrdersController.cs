@@ -1,14 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using OrdersApi.Client;
-using Refit;
-using System.Net;
 
 namespace ApiGateway.Controllers;
 
 /// <summary>Exposes the public orders API and calls OrdersApi through Refit.</summary>
 [ApiController]
 [Route("api/orders")]
-[Produces("application/json")]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, "application/problem+json")]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway, "application/problem+json")]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, "application/problem+json")]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status504GatewayTimeout, "application/problem+json")]
 [Tags("Orders (via Refit)")]
 public class OrdersController : ControllerBase
 {
@@ -22,7 +23,8 @@ public class OrdersController : ControllerBase
 
     /// <summary>List orders</summary>
     [HttpGet]
-    [ProducesResponseType<ICollection<OrderSummaryDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ICollection<OrderSummaryDto>>(StatusCodes.Status200OK, "application/json")]
     public async Task<IActionResult> GetOrders(
         [FromQuery] string? status,
         [FromQuery] Guid? customerId)
@@ -34,7 +36,9 @@ public class OrdersController : ControllerBase
 
     /// <summary>Create an order</summary>
     [HttpPost]
-    [ProducesResponseType<OrderDetailDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType, "application/problem+json")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<OrderDetailDto>(StatusCodes.Status201Created, "application/json")]
     public async Task<IActionResult> CreateOrder([FromBody] CreateOrderRequest body)
     {
         var order = await _ordersApi.CreateOrder(body);
@@ -43,62 +47,35 @@ public class OrdersController : ControllerBase
 
     /// <summary>Get an order</summary>
     [HttpGet("{id:guid}")]
-    [ProducesResponseType<OrderDetailDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<OrderDetailDto>(StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<IActionResult> GetOrder(Guid id)
     {
-        try
-        {
-            var order = await _ordersApi.GetOrder(id);
-            return Ok(order);
-        }
-        catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
-        {
-            return NotFound();
-        }
+        var order = await _ordersApi.GetOrder(id);
+        return Ok(order);
     }
 
     /// <summary>Cancel an order</summary>
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     public async Task<IActionResult> CancelOrder(Guid id)
     {
-        try
-        {
-            await _ordersApi.CancelOrder(id);
-            return NoContent();
-        }
-        catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
-        {
-            return NotFound();
-        }
-        catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
-        {
-            return Conflict();
-        }
+        await _ordersApi.CancelOrder(id);
+        return NoContent();
     }
 
     /// <summary>Update an order's status</summary>
     [HttpPut("{id:guid}/status")]
-    [ProducesResponseType<OrderDetailDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType, "application/problem+json")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<OrderDetailDto>(StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] UpdateStatusRequest body)
     {
-        try
-        {
-            var order = await _ordersApi.UpdateStatus(id, body);
-            return Ok(order);
-        }
-        catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
-        {
-            return NotFound();
-        }
-        catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
-        {
-            return Conflict();
-        }
+        var order = await _ordersApi.UpdateStatus(id, body);
+        return Ok(order);
     }
 }

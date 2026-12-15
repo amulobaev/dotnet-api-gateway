@@ -7,7 +7,7 @@ namespace ProductsApi.Controllers;
 /// <summary>Manage product categories.</summary>
 [ApiController]
 [Route("api/categories")]
-[Produces("application/json")]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, "application/problem+json")]
 [Tags("Categories")]
 public class CategoriesController : ControllerBase
 {
@@ -21,7 +21,7 @@ public class CategoriesController : ControllerBase
 
     /// <summary>List all categories</summary>
     [HttpGet]
-    [ProducesResponseType<IEnumerable<CategoryDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<IEnumerable<CategoryDto>>(StatusCodes.Status200OK, "application/json")]
     public IActionResult GetCategories()
     {
         var categories = _repository.GetAllCategories();

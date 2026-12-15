@@ -22,8 +22,24 @@ namespace OrdersApi.Client
         /// <param name="status">Filter by Pending, Confirmed, Shipped or Cancelled.</param>
         /// <param name="customerId">Filter by customer ID.</param>
         /// <returns>OK</returns>
-        /// <exception cref="ApiException">Thrown when the request returns a non-success status code.</exception>
-        [Headers("Accept: application/json")]
+        /// <exception cref="ApiException">
+        /// Thrown when the request returns a non-success status code:
+        /// <list type="table">
+        /// <listheader>
+        /// <term>Status</term>
+        /// <description>Description</description>
+        /// </listheader>
+        /// <item>
+        /// <term>400</term>
+        /// <description>Bad Request</description>
+        /// </item>
+        /// <item>
+        /// <term>500</term>
+        /// <description>Internal Server Error</description>
+        /// </item>
+        /// </list>
+        /// </exception>
+        [Headers("Accept: application/problem+json, application/json")]
         [Get("/api/orders")]
         Task<ICollection<OrderSummaryDto>> GetOrders([Query] string status, [Query] System.Guid? customerId);
 
@@ -41,9 +57,17 @@ namespace OrdersApi.Client
         /// <term>400</term>
         /// <description>Bad Request</description>
         /// </item>
+        /// <item>
+        /// <term>415</term>
+        /// <description>Unsupported Media Type</description>
+        /// </item>
+        /// <item>
+        /// <term>500</term>
+        /// <description>Internal Server Error</description>
+        /// </item>
         /// </list>
         /// </exception>
-        [Headers("Accept: application/json", "Content-Type: application/json")]
+        [Headers("Accept: application/problem+json, application/json", "Content-Type: application/json")]
         [Post("/api/orders")]
         Task<OrderDetailDto> CreateOrder([Body] CreateOrderRequest body);
 
@@ -61,9 +85,13 @@ namespace OrdersApi.Client
         /// <term>404</term>
         /// <description>Not Found</description>
         /// </item>
+        /// <item>
+        /// <term>500</term>
+        /// <description>Internal Server Error</description>
+        /// </item>
         /// </list>
         /// </exception>
-        [Headers("Accept: application/json")]
+        [Headers("Accept: application/problem+json, application/json")]
         [Get("/api/orders/{id}")]
         Task<OrderDetailDto> GetOrder(System.Guid id);
 
@@ -86,9 +114,13 @@ namespace OrdersApi.Client
         /// <term>409</term>
         /// <description>Conflict</description>
         /// </item>
+        /// <item>
+        /// <term>500</term>
+        /// <description>Internal Server Error</description>
+        /// </item>
         /// </list>
         /// </exception>
-        [Headers("Accept: application/json")]
+        [Headers("Accept: application/problem+json")]
         [Delete("/api/orders/{id}")]
         Task CancelOrder(System.Guid id);
 
@@ -105,6 +137,10 @@ namespace OrdersApi.Client
         /// <description>Description</description>
         /// </listheader>
         /// <item>
+        /// <term>400</term>
+        /// <description>Bad Request</description>
+        /// </item>
+        /// <item>
         /// <term>404</term>
         /// <description>Not Found</description>
         /// </item>
@@ -112,9 +148,17 @@ namespace OrdersApi.Client
         /// <term>409</term>
         /// <description>Conflict</description>
         /// </item>
+        /// <item>
+        /// <term>415</term>
+        /// <description>Unsupported Media Type</description>
+        /// </item>
+        /// <item>
+        /// <term>500</term>
+        /// <description>Internal Server Error</description>
+        /// </item>
         /// </list>
         /// </exception>
-        [Headers("Accept: application/json", "Content-Type: application/json")]
+        [Headers("Accept: application/problem+json, application/json", "Content-Type: application/json")]
         [Put("/api/orders/{id}/status")]
         Task<OrderDetailDto> UpdateStatus(System.Guid id, [Body] UpdateStatusRequest body);
 
@@ -168,7 +212,9 @@ namespace OrdersApi.Client
         /// Order lines. Include at least one line.
         /// </summary>
         [JsonPropertyName("lines")]
-        public ICollection<OrderLineDto> Lines { get; set; }
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.MinLength(1)]
+        public ICollection<OrderLineDto> Lines { get; set; } = new System.Collections.ObjectModel.Collection<OrderLineDto>();
 
     }
 
@@ -231,12 +277,14 @@ public OrderStatus Status { get; set; }
         /// Number of units ordered. Specify at least one.
         /// </summary>
         [JsonPropertyName("quantity")]
+        [System.ComponentModel.DataAnnotations.Range(1, 2147483647)]
         public int Quantity { get; set; }
 
         /// <summary>
-        /// Price per unit.
+        /// Price per unit. Zero is allowed.
         /// </summary>
         [JsonPropertyName("unitPrice")]
+        [System.ComponentModel.DataAnnotations.Range(0D, double.MaxValue)]
         public double UnitPrice { get; set; }
 
     }

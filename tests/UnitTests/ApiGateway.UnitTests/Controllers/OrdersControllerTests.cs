@@ -1,9 +1,7 @@
-using System.Net;
 using ApiGateway.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using OrdersApi.Client;
-using Refit;
 using Xunit;
 
 namespace ApiGateway.UnitTests.Controllers;
@@ -65,17 +63,6 @@ public class OrdersControllerTests
     }
 
     [Fact]
-    public async Task GetOrder_ReturnsNotFound_WhenApiReturns404()
-    {
-        _api.Setup(x => x.GetOrder(It.IsAny<Guid>()))
-            .ThrowsAsync(await ApiExceptionFor(HttpStatusCode.NotFound));
-
-        var result = await _sut.GetOrder(Guid.NewGuid());
-
-        Assert.IsType<NotFoundResult>(result);
-    }
-
-    [Fact]
     public async Task CancelOrder_ReturnsNoContent_OnSuccess()
     {
         _api.Setup(x => x.CancelOrder(It.IsAny<Guid>())).Returns(Task.CompletedTask);
@@ -83,28 +70,6 @@ public class OrdersControllerTests
         var result = await _sut.CancelOrder(Guid.NewGuid());
 
         Assert.IsType<NoContentResult>(result);
-    }
-
-    [Fact]
-    public async Task CancelOrder_ReturnsNotFound_WhenApiReturns404()
-    {
-        _api.Setup(x => x.CancelOrder(It.IsAny<Guid>()))
-            .ThrowsAsync(await ApiExceptionFor(HttpStatusCode.NotFound));
-
-        var result = await _sut.CancelOrder(Guid.NewGuid());
-
-        Assert.IsType<NotFoundResult>(result);
-    }
-
-    [Fact]
-    public async Task CancelOrder_ReturnsConflict_WhenApiReturns409()
-    {
-        _api.Setup(x => x.CancelOrder(It.IsAny<Guid>()))
-            .ThrowsAsync(await ApiExceptionFor(HttpStatusCode.Conflict));
-
-        var result = await _sut.CancelOrder(Guid.NewGuid());
-
-        Assert.IsType<ConflictResult>(result);
     }
 
     [Fact]
@@ -120,33 +85,4 @@ public class OrdersControllerTests
         var ok = Assert.IsType<OkObjectResult>(result);
         Assert.Equal(detail, ok.Value);
     }
-
-    [Fact]
-    public async Task UpdateStatus_ReturnsNotFound_WhenApiReturns404()
-    {
-        _api.Setup(x => x.UpdateStatus(It.IsAny<Guid>(), It.IsAny<UpdateStatusRequest>()))
-            .ThrowsAsync(await ApiExceptionFor(HttpStatusCode.NotFound));
-
-        var result = await _sut.UpdateStatus(Guid.NewGuid(), new UpdateStatusRequest { Status = TargetOrderStatus.Confirmed });
-
-        Assert.IsType<NotFoundResult>(result);
-    }
-
-    [Fact]
-    public async Task UpdateStatus_ReturnsConflict_WhenApiReturns409()
-    {
-        _api.Setup(x => x.UpdateStatus(It.IsAny<Guid>(), It.IsAny<UpdateStatusRequest>()))
-            .ThrowsAsync(await ApiExceptionFor(HttpStatusCode.Conflict));
-
-        var result = await _sut.UpdateStatus(Guid.NewGuid(), new UpdateStatusRequest { Status = TargetOrderStatus.Shipped });
-
-        Assert.IsType<ConflictResult>(result);
-    }
-
-    private static async Task<ApiException> ApiExceptionFor(HttpStatusCode statusCode) =>
-        await ApiException.Create(
-            new HttpRequestMessage(HttpMethod.Get, "/"),
-            HttpMethod.Get,
-            new HttpResponseMessage(statusCode),
-            new RefitSettings());
 }

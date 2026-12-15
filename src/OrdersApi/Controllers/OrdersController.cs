@@ -8,7 +8,7 @@ namespace OrdersApi.Controllers;
 /// <summary>Manage orders.</summary>
 [ApiController]
 [Route("api/orders")]
-[Produces("application/json")]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, "application/problem+json")]
 [Tags("Orders")]
 public class OrdersController : ControllerBase
 {
@@ -24,7 +24,8 @@ public class OrdersController : ControllerBase
     /// <param name="status">Filter by Pending, Confirmed, Shipped or Cancelled.</param>
     /// <param name="customerId">Filter by customer ID.</param>
     [HttpGet]
-    [ProducesResponseType<IEnumerable<OrderSummaryDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<IEnumerable<OrderSummaryDto>>(StatusCodes.Status200OK, "application/json")]
     public IActionResult GetOrders([FromQuery] string? status, [FromQuery] Guid? customerId)
     {
         var orders = _repository.GetAll(status, customerId);
@@ -34,19 +35,22 @@ public class OrdersController : ControllerBase
     /// <summary>Get an order by ID</summary>
     /// <param name="id">Order ID.</param>
     [HttpGet("{id:guid}")]
-    [ProducesResponseType<OrderDetailDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<OrderDetailDto>(StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     public IActionResult GetOrder(Guid id)
     {
         var order = _repository.GetById(id);
-        return order is null ? NotFound() : Ok(ToDetail(order));
+        return order is null
+            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Order not found.")
+            : Ok(ToDetail(order));
     }
 
     /// <summary>Create an order</summary>
     /// <param name="request">Customer and line items for the new order.</param>
     [HttpPost]
-    [ProducesResponseType<OrderDetailDto>(StatusCodes.Status201Created)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType, "application/problem+json")]
+    [ProducesResponseType<OrderDetailDto>(StatusCodes.Status201Created, "application/json")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     public IActionResult CreateOrder([FromBody] CreateOrderRequest request)
     {
         var order = new Order
@@ -68,18 +72,21 @@ public class OrdersController : ControllerBase
     /// Confirm a pending order before shipping it. You can cancel a pending or confirmed order.
     /// </remarks>
     [HttpPut("{id:guid}/status")]
-    [ProducesResponseType<OrderDetailDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType, "application/problem+json")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<OrderDetailDto>(StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     public IActionResult UpdateStatus(Guid id, [FromBody] UpdateStatusRequest request)
     {
         var order = _repository.GetById(id);
-        if (order is null) return NotFound();
+        if (order is null)
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "Order not found.");
 
         var newStatus = Enum.Parse<OrderStatus>(request.Status.ToString());
 
         if (!IsValidTransition(order.Status, newStatus))
-            return Conflict(new { title = "Invalid status transition", status = 409 });
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "Invalid order status transition.");
 
         _repository.UpdateStatus(id, newStatus);
         return Ok(ToDetail(order));
@@ -90,15 +97,16 @@ public class OrdersController : ControllerBase
     /// <remarks>Orders that have already shipped or been cancelled cannot be cancelled again.</remarks>
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     public IActionResult CancelOrder(Guid id)
     {
         var order = _repository.GetById(id);
-        if (order is null) return NotFound();
+        if (order is null)
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "Order not found.");
 
         if (order.Status is OrderStatus.Shipped or OrderStatus.Cancelled)
-            return Conflict(new { title = "Order cannot be cancelled in its current state", status = 409 });
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "Order cannot be cancelled in its current state.");
 
         _repository.UpdateStatus(id, OrderStatus.Cancelled);
         return NoContent();
@@ -120,5 +128,10 @@ public class OrdersController : ControllerBase
 
     private static OrderDetailDto ToDetail(Order o) =>
         new(o.Id, o.CustomerId, o.Status, o.Total, o.CreatedAt,
-            o.Lines.Select(l => new OrderLineDto(l.ProductId, l.Quantity, l.UnitPrice)).ToList());
+            o.Lines.Select(l => new OrderLineDto
+            {
+                ProductId = l.ProductId,
+                Quantity = l.Quantity,
+                UnitPrice = l.UnitPrice
+            }).ToList());
 }

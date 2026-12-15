@@ -1,7 +1,18 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace OrdersApi.Contracts;
 
 /// <summary>A single order line.</summary>
-/// <param name="ProductId">Product ID.</param>
-/// <param name="Quantity">Number of units ordered. Specify at least one.</param>
-/// <param name="UnitPrice">Price per unit.</param>
-public record OrderLineDto(Guid ProductId, int Quantity, double UnitPrice);
+public record OrderLineDto
+{
+    /// <summary>Product ID.</summary>
+    public Guid ProductId { get; init; }
+
+    /// <summary>Number of units ordered. Specify at least one.</summary>
+    [Range(1, int.MaxValue, ErrorMessage = "Quantity must be at least one.")]
+    public int Quantity { get; init; }
+
+    /// <summary>Price per unit. Zero is allowed.</summary>
+    [Range(0, double.MaxValue, ErrorMessage = "Unit price must be non-negative.")]
+    public double UnitPrice { get; init; }
+}

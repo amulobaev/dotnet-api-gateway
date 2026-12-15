@@ -47,7 +47,7 @@ dotnet test tests/UnitTests/ApiGateway.UnitTests/ApiGateway.UnitTests.csproj -c 
 dotnet run --project src/ApiGateway -c Release --launch-profile http
 ```
 
-Keep [the registration](../src/ApiGateway/Program.cs) unchanged. All variants use `AddRefitGeneratedClient<IOrdersApi>()`, the `Services:Orders:BaseUrl` setting and the same resilience handler. Switching the registration or the endpoint at the same time would make it harder to isolate a generator difference.
+Keep [the registration](../src/ApiGateway/OrdersClientRegistration.cs) unchanged. All variants use `AddRefitGeneratedClient<IOrdersApi>()`, the `Services:Orders:BaseUrl` setting and the same resilience handler. Switching the registration or the endpoint at the same time would make it harder to isolate a generator difference.
 
 ## Review a contract change
 
@@ -65,7 +65,7 @@ A diff exit code of 1 means the files differ. Check the following before accepti
 - **Parameters and DTOs.** Compare required fields, nullability, enum members and error responses. Check the public [gateway actions](../src/ApiGateway/Controllers/OrdersController.cs) separately because they reuse generated DTOs.
 - **Document versions.** The `openapi` field identifies the document format. The provider supplies `info.version`. Inspect the actual operation and schema changes even if the version string stays the same.
 
-After reviewing the diff, update all three snapshots together. This repository duplicates the inputs to let each variant build independently. Keep the namespace and exclusions aligned across the settings files. The clients reuse ASP.NET Core's `ProblemDetails` type.
+After reviewing the diff, update all three snapshots together. This repository duplicates the inputs to let each variant build independently. Keep the namespace and exclusions aligned across the settings files. The clients reuse the ASP.NET Core types `ProblemDetails` and `ValidationProblemDetails`.
 
 ```powershell
 foreach ($variant in 'Generated', 'Cli', 'SourceGenerator') {

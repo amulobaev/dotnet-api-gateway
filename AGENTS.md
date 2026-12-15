@@ -15,7 +15,7 @@ Use English for documentation, code comments, API descriptions, sample data and 
    Review operations, DTOs and enums. Controller action names determine `operationId` and generated method names.
 2. Keep identical snapshots in all three `src/OrdersApi.Client.*` projects. Align Refitter settings beside each project file.
    Preserve `OrdersApi.Client.IOrdersApi`. Reference `Microsoft.AspNetCore.App`, import `Microsoft.AspNetCore.Mvc`
-   and exclude `ProblemDetails` from generation to reuse the framework type.
+   and exclude `ProblemDetails` and `ValidationProblemDetails` to reuse the framework types.
 3. Regenerate clients. Never edit generated code by hand.
 
 | Project suffix | Settings | Check |
@@ -25,7 +25,7 @@ Use English for documentation, code comments, API descriptions, sample data and 
 | SourceGenerator | `OrdersApi.refitter` | Generates in memory. Keep `swagger.json` in `AdditionalFiles` and treat CS8784 and CS8785 as errors. |
 
 Keep exactly one client `ProjectReference` in `src/ApiGateway/ApiGateway.csproj`. When switching clients, retain
-`AddRefitGeneratedClient<IOrdersApi>()`, `Services:Orders:BaseUrl` and `AddStandardResilienceHandler()`.
+`AddRefitGeneratedClient<IOrdersApi>()`, `Services:Orders:BaseUrl` and `AddStandardResilienceHandler` with retries disabled for unsafe methods.
 
 ## Verification
 
