@@ -26,7 +26,7 @@ PoC: межсервисное взаимодействие .NET 8 через **O
 
 **Тесты без боли.** С NSwag нужен `MockHttpMessageHandler`, который мокает на уровне HTTP. С Refit — обычный `new Mock<IOrdersApi>()`. Меньше кода, проще читать, легче поддерживать.
 
-**Нет ручного шага.** Цикл с NSwag: скачал спеку → запустил генератор → проверил → закоммитил портянку → опубликовал NuGet. С Refitter — положил `swagger.json`, всё остальное при `dotnet build`.
+**Генерация при сборке.** После замены `swagger.json` MSBuild и SourceGenerator пересоздают клиент при `dotnet build`. Для варианта CLI нужно запустить скрипт.
 
 ### Для тимлида / архитектора
 
@@ -40,7 +40,7 @@ PoC: межсервисное взаимодействие .NET 8 через **O
 
 **Меньше времени на рутину.** Разработчики не тратят время на «перегенери клиент и опубликуй NuGet» при каждом изменении API.
 
-**Меньше риск рассинхрона.** Если кто-то забыл обновить клиент — узнаёт в проде. В новой схеме старая спека = старый клиент = компилятор или тесты поймают несовместимость до деплоя.
+**Проверка совместимости.** Сборка проверяет клиент по сохранённой схеме. Чтобы обнаружить расхождения с работающим сервисом, сравнивайте схему с актуальной или выполняйте интеграционные тесты.
 
 **Низкая цена перехода.** Refitter понимает те же OpenAPI-спеки что и NSwag. Миграция — замена генератора и регистрации клиента. Один сервис можно перевести за день.
 
@@ -77,6 +77,9 @@ dotnet-api-example/
     ├── OrdersApi.Client.Generated/    # клиент — Refitter.MSBuild (генерация при сборке)
     │   ├── .refitter
     │   └── swagger.json               # версионированный контракт, коммитится
+    ├── OrdersApi.Client.SourceGenerator/  # интерфейс, DTO и HTTP-клиент генерируются в памяти
+    │   ├── OrdersApi.refitter
+    │   └── swagger.json
     ├── OrdersApi.Client.Cli/          # клиент — Refitter CLI (Output.cs коммитится)
     │   ├── .refitter
     │   ├── swagger.json
@@ -86,9 +89,11 @@ dotnet-api-example/
     └── ApiGateway/                    # публичный, :5062
 ```
 
-## Два подхода к генерации клиента
+## Три подхода к генерации клиента
 
-Оба проекта дают одинаковый namespace `OrdersApi.Client` и одинаковый интерфейс `IOrdersApi`. ApiGateway переключается между ними одной строкой в `ApiGateway.csproj`.
+Все три проекта дают одинаковый namespace `OrdersApi.Client` и одинаковый интерфейс `IOrdersApi`. ApiGateway переключается между ними одной строкой в `ApiGateway.csproj`.
+
+Для сравнения вариантов используйте один снимок `http://localhost:5041/swagger/v1/swagger.json` во всех трёх проектах `src/OrdersApi.Client.*`. Схема доступна при запуске OrdersApi в Development. Поле `openapi` указывает версию формата, `info.version` — версию API.
 
 ### OrdersApi.Client.Generated — Refitter.MSBuild
 
@@ -104,11 +109,13 @@ dotnet-api-example/
 2. Заменить `src/OrdersApi.Client.Generated/swagger.json`
 3. `dotnet build` — клиент пересоздаётся автоматически
 
-#### Почему MSBuild, а не Refitter.SourceGenerator
+### OrdersApi.Client.SourceGenerator — Refitter.SourceGenerator
 
-Roslyn **inter-generator isolation**: `CreateSyntaxProvider` одного source generator не видит `AddSource()` другого. Refit 10.x требует compile-time фабрику (reflection fallback удалён).
+Refitter.SourceGenerator 2.4.5 получает `OrdersApi.refitter` и `swagger.json`, создаёт интерфейс и модели в памяти и запускает генератор Refit над дополненной компиляцией. За одну сборку в DLL попадают и `IOrdersApi`, и его HTTP-реализация.
 
-`Refitter.MSBuild` записывает физический `.cs` файл **до компилятора** (`BeforeTargets="CoreCompile"`). Refit SG видит его как обычный исходный файл и генерирует фабрику.
+Чтобы переключить шлюз, укажите в `src/ApiGateway/ApiGateway.csproj` ссылку на `..\OrdersApi.Client.SourceGenerator\OrdersApi.Client.SourceGenerator.csproj`. Регистрация `AddRefitGeneratedClient<IOrdersApi>()` одинакова для всех трёх проектов.
+
+Клиент выполняется на .NET 8. Сборка этого варианта проверена на SDK 11.0.101. На SDK 8.0.420 компилятор выдаёт `CS8784` при инициализации анализатора. Для сборки на SDK 8 используйте проект MSBuild или CLI.
 
 ### OrdersApi.Client.Cli — Refitter CLI
 
@@ -121,7 +128,9 @@ Roslyn **inter-generator isolation**: `CreateSyntaxProvider` одного source
 
 Установка Refitter CLI (один раз):
 ```powershell
-dotnet tool install -g refitter
+dotnet tool install -g refitter --version 2.4.5
+# Для обновления уже установленного Refitter
+dotnet tool update -g refitter --version 2.4.5
 ```
 
 Обновление контракта:
@@ -132,14 +141,15 @@ dotnet tool install -g refitter
    .\src\OrdersApi.Client.Cli\generate.ps1
    # или вручную:
    cd src/OrdersApi.Client.Cli
-   dotnet refitter --settings-file .refitter
+   refitter --settings-file .refitter
    ```
 4. Закоммитить `Generated/Output.cs` — diff покажет изменения контракта
 
 ## Запуск
 
 ```powershell
-# Собрать всё
+# Полное решение с SourceGenerator проверено на SDK 11.0.101
+# На SDK 8.0.420: dotnet build src/ApiGateway/ApiGateway.csproj
 dotnet build dotnet-api-example.slnx
 
 # Запустить сервисы (каждый в отдельном терминале)
@@ -165,18 +175,18 @@ Swagger UI:
 | `DELETE` | `/api/orders/{id}` | Отменить заказ |
 | `PUT` | `/api/orders/{id}/status` | Обновить статус |
 
-Статусы: `Pending → Confirmed → Shipped`, `Cancelled` из любого состояния.
+Заказ проходит стадии `Pending → Confirmed → Shipped`. Отменить заказ можно из `Pending` или `Confirmed`.
 
-### ProductsApi (`/products`, `/categories`)
+### ProductsApi (`/api/products`, `/api/categories`)
 
 | Метод | Путь | Описание |
 |---|---|---|
-| `GET` | `/products` | Список; фильтры: `categoryId`, `inStock`, `search` |
-| `POST` | `/products` | Добавить продукт |
-| `GET` | `/products/{id}` | Получить продукт |
-| `PUT` | `/products/{id}` | Обновить продукт |
-| `PUT` | `/products/{id}/stock` | Обновить остаток |
-| `GET` | `/categories` | Список категорий |
+| `GET` | `/api/products` | Список; фильтры: `categoryId`, `inStock`, `search` |
+| `POST` | `/api/products` | Добавить продукт |
+| `GET` | `/api/products/{id}` | Получить продукт |
+| `PUT` | `/api/products/{id}` | Обновить продукт |
+| `PUT` | `/api/products/{id}/stock` | Обновить остаток |
+| `GET` | `/api/categories` | Список категорий |
 
 ### Публичный роутинг Gateway
 
@@ -198,12 +208,12 @@ var sut = new OrdersController(api.Object);
 ## Resilience
 
 ```csharp
-builder.Services.AddRefitClient<IOrdersApi>()
+builder.Services.AddRefitGeneratedClient<IOrdersApi>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri(...))
     .AddStandardResilienceHandler();  // retry + circuit breaker + timeout
 ```
 
-`AddStandardResilienceHandler()` из `Microsoft.Extensions.Http.Resilience`. `IHttpClientFactory` под капотом `AddRefitClient<>()` — socket exhaustion исключён.
+`AddRefitGeneratedClient<IOrdersApi>()` подключает сгенерированную реализацию через `IHttpClientFactory`. `AddStandardResilienceHandler()` добавляет обработчики из `Microsoft.Extensions.Http.Resilience`.
 
 ## Когда схема начнёт болеть
 

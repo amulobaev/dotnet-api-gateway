@@ -11,8 +11,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Refit" Version="10.1.6" />
-    <PackageReference Include="Refit.HttpClientFactory" Version="10.1.6" />
+    <PackageReference Include="Refit" Version="16.4.0" />
+    <PackageReference Include="Refit.HttpClientFactory" Version="16.4.0" />
   </ItemGroup>
 
 </Project>

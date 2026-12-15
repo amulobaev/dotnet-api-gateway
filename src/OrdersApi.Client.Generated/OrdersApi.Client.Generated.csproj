@@ -11,9 +11,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Refit" Version="10.1.6" />
-    <PackageReference Include="Refit.HttpClientFactory" Version="10.1.6" />
-    <PackageReference Include="Refitter.MSBuild" Version="2.0.0">
+    <PackageReference Include="Refit" Version="16.4.0" />
+    <PackageReference Include="Refit.HttpClientFactory" Version="16.4.0" />
+    <PackageReference Include="Refitter.MSBuild" Version="2.4.5">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>

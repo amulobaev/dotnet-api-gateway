@@ -23,7 +23,7 @@ public class Program
         builder.Services.AddControllers();
         builder.Services.AddSwaggerGen();
 
-        builder.Services.AddRefitClient<IOrdersApi>()
+        builder.Services.AddRefitGeneratedClient<IOrdersApi>()
             .ConfigureHttpClient(c =>
                 c.BaseAddress = new Uri(builder.Configuration["Services:Orders:BaseUrl"]!))
             .AddStandardResilienceHandler();

@@ -6,7 +6,7 @@
 #   .\generate.ps1
 #
 # Prerequisites: Refitter installed as a global tool
-#   dotnet tool install -g refitter
+#   dotnet tool install -g refitter --version 2.4.5
 
 $projectDir = $PSScriptRoot
 
@@ -14,7 +14,7 @@ Write-Host "Generating Refit client from swagger.json..." -ForegroundColor Cyan
 
 Push-Location $projectDir
 try {
-    dotnet refitter --settings-file .refitter
+    refitter --settings-file .refitter
     if ($LASTEXITCODE -ne 0) {
         Write-Error "Refitter CLI failed (exit code $LASTEXITCODE)"
         exit $LASTEXITCODE
