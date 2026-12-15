@@ -1,5 +1,7 @@
 # .NET API Gateway with Refit and YARP
 
+[![CI](https://github.com/amulobaev/dotnet-api-gateway/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/amulobaev/dotnet-api-gateway/actions/workflows/ci.yml)
+
 This .NET 8 sample sends order requests through a typed Refit client and forwards catalog requests through YARP. Both paths share one ASP.NET Core gateway.
 
 In a package-based workflow, even a new filter can require a client release before the consuming application can use it. This example lets the consumer review an OpenAPI snapshot and build its client locally. It also explores when a gateway can skip the client entirely.
@@ -67,25 +69,24 @@ With either setup running, open the links below in a browser. Each pair should r
 
 Explore the endpoints in Swagger UI for [OrdersApi](http://localhost:5041/swagger), [ProductsApi](http://localhost:5250/swagger) and [ApiGateway](http://localhost:5062/swagger). The gateway lists its controller actions. The proxied routes appear in the ProductsApi document.
 
-## Compare three ways to generate the same client
+## Compare MSBuild and CLI generation
 
-Refitter reads the [OrdersApi schema](src/OrdersApi.Client.Generated/swagger.json) and generates the `IOrdersApi` interface and DTOs. Refit generates the HTTP implementation. All three projects use the same [gateway registration](src/ApiGateway/OrdersClientRegistration.cs).
+Refitter reads the [OrdersApi schema](src/OrdersApi.Client.Generated/swagger.json) and generates the `IOrdersApi` interface and DTOs. Refit generates the HTTP implementation. Both clients use the same [gateway registration](src/ApiGateway/OrdersClientRegistration.cs).
 
 | Client project | When generation runs | What goes into Git |
 | --- | --- | --- |
 | [MSBuild](src/OrdersApi.Client.Generated/) **(default)** | Before compilation | Schema and settings |
 | [CLI](src/OrdersApi.Client.Cli/) | When a developer runs the generation script | Schema, settings and generated C# |
-| [Source generator](src/OrdersApi.Client.SourceGenerator/) | Inside the compiler | Schema and settings |
 
 To compare them, [switch one project reference](docs/client-generation.md#compare-clients) and repeat the pending order request. The client builds from a local file, so a successful build alone cannot detect changes to the running provider.
 
 ## Build and test the full solution
 
-The full solution was verified with **SDK 11.0.101 and the ASP.NET Core 8 runtime**. SDK 8.0.420 cannot load the `.slnx` file or initialize the optional source generator. With that SDK, use the [individual project commands](docs/client-generation.md#sdk-and-runtime).
+Use the .NET 8 SDK. The [CI workflow](.github/workflows/ci.yml) builds the solution and runs the tests with the default client. A separate job starts Docker Compose and checks the order, product and category responses through the gateway.
 
 ```sh
-dotnet build dotnet-api-gateway.slnx -c Release
-dotnet test dotnet-api-gateway.slnx -c Release --no-build
+dotnet build dotnet-api-gateway.sln -c Release
+dotnet test dotnet-api-gateway.sln -c Release --no-build
 ```
 
 The [unit tests](tests/UnitTests/) cover order transitions, product search, stock updates, validation, gateway errors and HTTP retries.
@@ -96,7 +97,7 @@ The [integration tests](tests/IntegrationTests/) run the three applications in m
 dotnet test tests/IntegrationTests/IntegrationTests.csproj -c Release
 ```
 
-The [OpenAPI tests](tests/IntegrationTests/OpenApiTests.cs) compare the live OrdersApi document with each of the three client snapshots. If a snapshot differs, [review the contract change](docs/client-generation.md#review-a-contract-change) before regenerating clients. To try the same routes over local sockets, follow the [HTTP walkthrough](docs/walkthrough.md).
+The [OpenAPI tests](tests/IntegrationTests/OpenApiTests.cs) compare the live OrdersApi document with both client snapshots. If a snapshot differs, [review the contract change](docs/client-generation.md#review-a-contract-change) before regenerating clients. To try the same routes over local sockets, follow the [HTTP walkthrough](docs/walkthrough.md).
 
 ## Error responses
 

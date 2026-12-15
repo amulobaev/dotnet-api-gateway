@@ -30,7 +30,6 @@
   <ItemGroup>
     <None Include="../../src/OrdersApi.Client.Generated/swagger.json" Link="Contracts/Generated.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/OrdersApi.Client.Cli/swagger.json" Link="Contracts/Cli.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../src/OrdersApi.Client.SourceGenerator/swagger.json" Link="Contracts/SourceGenerator.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

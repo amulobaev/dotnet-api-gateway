@@ -9,7 +9,6 @@ public class OpenApiTests
     [Theory]
     [InlineData("Generated")]
     [InlineData("Cli")]
-    [InlineData("SourceGenerator")]
     public async Task OrdersApi_MatchesTheCommittedClientContract(string client)
     {
         await using var app = new GatewayFactory();

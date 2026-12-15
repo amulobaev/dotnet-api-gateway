@@ -11,7 +11,7 @@ The sample uses orders and products to explore two decisions independently.
 1. **Who builds the client?** Can a consumer adopt an API change by reviewing a versioned OpenAPI document and generating its own client?
 2. **Who owns the HTTP response?** Which endpoints need gateway code, and which can the gateway forward directly?
 
-[Run the example and compare the responses](walkthrough.md) · [Compare the three client builds](client-generation.md)
+[Run the example and compare the responses](walkthrough.md) · [Compare MSBuild and CLI generation](client-generation.md)
 
 ## Follow one change from provider to consumer
 

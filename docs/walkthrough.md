@@ -19,11 +19,11 @@ The provider checks read orders and categories. Once both providers are healthy,
 
 ## Start with the .NET SDK
 
-The projects target .NET 8. The full solution has been verified with SDK 11.0.101 and the .NET 8 ASP.NET Core runtime. With SDK 8.0.420, use the individual project commands in the [build guide](client-generation.md#sdk-and-runtime).
+Use the .NET 8 SDK. Build the [solution](../dotnet-api-gateway.sln) from the repository root before starting the services.
 
 ```powershell
-dotnet build dotnet-api-gateway.slnx -c Release
-dotnet test dotnet-api-gateway.slnx -c Release --no-build
+dotnet build dotnet-api-gateway.sln -c Release
+dotnet test dotnet-api-gateway.sln -c Release --no-build
 ```
 
 Open three terminals. Run one command in each and wait for each service to start listening.
