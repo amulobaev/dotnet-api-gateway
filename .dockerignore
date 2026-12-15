@@ -1,0 +1,11 @@
+**
+!src/
+!src/ApiGateway/**
+!src/OrdersApi/**
+!src/ProductsApi/**
+!src/OrdersApi.Client.Generated/**
+**/bin/
+**/obj/
+**/Properties/
+**/*.user
+**/*.http

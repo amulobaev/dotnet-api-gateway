@@ -1,0 +1,53 @@
+x-probe: &probe
+  interval: 15s
+  timeout: 5s
+  retries: 3
+  start_period: 10s
+
+services:
+  orders:
+    build:
+      context: .
+      target: orders
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      - "127.0.0.1:5041:8080"
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/orders"]
+
+  products:
+    build:
+      context: .
+      target: products
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      - "127.0.0.1:5250:8080"
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/categories"]
+
+  gateway:
+    build:
+      context: .
+      target: gateway
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Services__Orders__BaseUrl: http://orders:8080
+      ReverseProxy__Clusters__products__Destinations__default__Address: http://products:8080/
+    ports:
+      - "127.0.0.1:5062:8080"
+    depends_on:
+      orders:
+        condition: service_healthy
+      products:
+        condition: service_healthy
+    healthcheck:
+      <<: *probe
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS -o /dev/null http://127.0.0.1:8080/api/orders &&
+          curl -fsS -o /dev/null http://127.0.0.1:8080/api/categories

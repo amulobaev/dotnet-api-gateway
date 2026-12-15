@@ -4,7 +4,20 @@
 
 Start with a fresh process for each service. Orders and products use independent in-memory data sets. Restarting a service restores its sample data. Run the commands below from the repository root in PowerShell 7 or later.
 
-## Build and run
+## Start with Docker Compose
+
+```powershell
+docker compose up --build --wait
+docker compose ps
+```
+
+The `--wait` option starts the stack in the background and waits for all three health checks to pass. Continue with [the service URLs](#service-urls). If a check fails, inspect the output of `docker compose logs`.
+
+Each container listens on port `8080`. Inside the gateway, Compose sets the Refit base URL to `http://orders:8080` and the YARP destination to `http://products:8080/`. On the host, use the same localhost URLs as in the SDK setup.
+
+The provider checks read orders and categories. Once both providers are healthy, Compose starts the gateway. Its check reads the same two resources through Refit and YARP, so you will see periodic GET requests in the logs.
+
+## Start with the .NET SDK
 
 The projects target .NET 8. The full solution has been verified with SDK 11.0.101 and the .NET 8 ASP.NET Core runtime. With SDK 8.0.420, use the individual project commands in the [build guide](client-generation.md#sdk-and-runtime).
 
@@ -21,6 +34,8 @@ dotnet run --project src/ProductsApi -c Release --no-build --launch-profile http
 dotnet run --project src/ApiGateway -c Release --no-build --launch-profile http
 ```
 
+## Service URLs
+
 | Service | Local URL | What to look for |
 | --- | --- | --- |
 | OrdersApi | [Swagger on 5041](http://localhost:5041/swagger) | Five operations on orders |
@@ -29,7 +44,7 @@ dotnet run --project src/ApiGateway -c Release --no-build --launch-profile http
 
 ## Check the generated client
 
-Run this in a fourth terminal. The filter matters because the provider starts with four orders and only one is pending.
+Run this in a PowerShell terminal while all three services are running. The filter matters because the provider starts with four orders and only one is pending.
 
 ```powershell
 $provider = 'http://localhost:5041'
@@ -98,12 +113,12 @@ Next, submit an empty order to each endpoint. Use the same terminal so that `$pr
 ```powershell
 $body = '{"customerId":"11111111-0000-0000-0000-000000000001","lines":[]}'
 foreach ($base in $provider, $gateway) {
-    $response = Invoke-WebRequest -Method Post -Uri "$base/api/orders" -Body $body -ContentType 'application/json' -SkipHttpErrorCheck
-    if ([string]$response.Headers['Content-Type'] -notlike 'application/problem+json*') {
+    $problem = Invoke-RestMethod -Method Post -Uri "$base/api/orders" -Body $body -ContentType 'application/json' `
+        -SkipHttpErrorCheck -StatusCodeVariable status -ResponseHeadersVariable headers
+    if ([string]$headers['Content-Type'] -notlike 'application/problem+json*') {
         throw "Expected a problem response from $base"
     }
-    $problem = $response.Content | ConvertFrom-Json
-    if ($response.StatusCode -ne 400 -or !$problem.errors.Lines) {
+    if ($status -ne 400 -or !$problem.errors.Lines) {
         throw "Expected a validation error for Lines from $base"
     }
     $problem.errors.Lines
@@ -132,6 +147,25 @@ if ($response.StatusCode -ne 400 -or $before -ne $after) {
 }
 ```
 
-To check a transport failure, stop ProductsApi and request `GET /api/products` through the gateway. With the local destination offline, expect HTTP 502 and a problem response. Restart ProductsApi to restore the route.
+## Test a provider outage
 
-Press `Ctrl+C` in each service terminal when finished.
+With Compose, stop ProductsApi, inspect the gateway response and bring the provider back.
+
+```powershell
+docker compose stop products
+try {
+    $problem = Invoke-RestMethod "$gateway/api/products" -SkipHttpErrorCheck -StatusCodeVariable status
+    $problem | ConvertTo-Json
+    if ($status -ne 502 -or $problem.status -ne 502) {
+        throw 'Expected a 502 problem response.'
+    }
+} finally {
+    docker compose up --wait
+}
+```
+
+With the SDK, press `Ctrl+C` in the ProductsApi terminal, run the same request and restart ProductsApi. Expect HTTP 502 and a problem response while the provider is offline. After it restarts, [check the catalog routes](#check-pass-through-routing) again.
+
+## Clean up
+
+Run `docker compose down` for the Compose setup. For the SDK setup, press `Ctrl+C` in each service terminal.

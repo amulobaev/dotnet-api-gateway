@@ -6,6 +6,22 @@ In a package-based workflow, even a new filter can require a client release befo
 
 [Design decisions](docs/README.md) · [HTTP walkthrough](docs/walkthrough.md) · [Client generation guide](docs/client-generation.md)
 
+## Quick start with Docker Compose
+
+From the repository root, start the [three services](docker-compose.yml) with Docker Compose and Linux containers. The build uses the .NET 8 SDK inside Docker.
+
+```sh
+docker compose up --build
+```
+
+Open [pending orders](http://localhost:5062/api/orders?status=Pending) to see one order totaling `2298.98`. Then try [products in stock](http://localhost:5062/api/products?inStock=true) to see four products. The first request uses Refit and the second uses YARP.
+
+Compose binds ports `5041`, `5250` and `5062` to the loopback interface and enables Swagger UI for local development. The gateway waits for both providers to respond. Run `docker compose ps` in another terminal to check that all three services are healthy.
+
+Press `Ctrl+C` to stop the services and run `docker compose down` to remove the containers and network. Restarting a provider resets its sample data.
+
+[Run with the .NET SDK](#run-with-the-net-sdk) · [Compare responses](#compare-responses) · [Trace requests and errors](docs/walkthrough.md)
+
 ## Two paths through the gateway
 
 ```mermaid
@@ -25,9 +41,9 @@ flowchart LR
 
 **Products and categories.** [YARP routes](src/ApiGateway/appsettings.json) forward the path and query string to ProductsApi. The provider handles filtering and serialization. Adding a filter such as `inStock` requires no gateway action or product DTO.
 
-## Run locally
+## Run with the .NET SDK
 
-Use the .NET 8 SDK for the default example. The services start with sample data in memory. Restarting a service resets its data.
+Use the .NET 8 SDK for the default example. Stop the Compose stack first if it is running. Both options use the same local ports and in-memory sample data.
 
 From the repository root, run **one command per terminal**. Each command builds its project and starts the HTTP launch profile.
 
@@ -37,7 +53,11 @@ dotnet run --project src/ProductsApi --launch-profile http
 dotnet run --project src/ApiGateway --launch-profile http
 ```
 
-Once all three services are listening, open the links below in a browser. Each pair should return the same data on a fresh start.
+Press `Ctrl+C` in each terminal to stop the services.
+
+## Compare responses
+
+With either setup running, open the links below in a browser. Each pair should return the same data on a fresh start.
 
 | Request | Through the gateway | Directly from the provider | Expected result |
 | --- | --- | --- | --- |
@@ -46,8 +66,6 @@ Once all three services are listening, open the links below in a browser. Each p
 | Categories | [Gateway](http://localhost:5062/api/categories) | [ProductsApi](http://localhost:5250/api/categories) | Two categories |
 
 Explore the endpoints in Swagger UI for [OrdersApi](http://localhost:5041/swagger), [ProductsApi](http://localhost:5250/swagger) and [ApiGateway](http://localhost:5062/swagger). The gateway lists its controller actions. The proxied routes appear in the ProductsApi document.
-
-Press `Ctrl+C` in each terminal to stop the services.
 
 ## Compare three ways to generate the same client
 
