@@ -1,11 +1,11 @@
 namespace ProductsApi.Models;
 
-/// <summary>Категория товаров.</summary>
+/// <summary>A category of products in the catalog.</summary>
 public class Category
 {
-    /// <summary>Уникальный идентификатор категории.</summary>
+    /// <summary>Unique category ID.</summary>
     public Guid Id { get; init; } = Guid.NewGuid();
 
-    /// <summary>Название категории.</summary>
+    /// <summary>Category name.</summary>
     public required string Name { get; set; }
 }

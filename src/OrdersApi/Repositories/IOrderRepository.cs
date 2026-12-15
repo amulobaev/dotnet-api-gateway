@@ -2,18 +2,18 @@ using OrdersApi.Models;
 
 namespace OrdersApi.Repositories;
 
-/// <summary>Хранилище заказов</summary>
+/// <summary>Provides access to orders.</summary>
 public interface IOrderRepository
 {
-    /// <summary>Возвращает все заказы с опциональной фильтрацией</summary>
+    /// <summary>Lists orders, optionally filtered by status and customer ID.</summary>
     IEnumerable<Order> GetAll(string? status, Guid? customerId);
 
-    /// <summary>Возвращает заказ по идентификатору или <c>null</c></summary>
+    /// <summary>Returns the order with the given ID, or <c>null</c> if none exists.</summary>
     Order? GetById(Guid id);
 
-    /// <summary>Добавляет заказ в хранилище</summary>
+    /// <summary>Stores a new order.</summary>
     Order Add(Order order);
 
-    /// <summary>Обновляет статус существующего заказа</summary>
+    /// <summary>Updates the status of an existing order.</summary>
     void UpdateStatus(Guid id, OrderStatus newStatus);
 }

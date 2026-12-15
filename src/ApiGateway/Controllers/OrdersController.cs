@@ -5,7 +5,7 @@ using System.Net;
 
 namespace ApiGateway.Controllers;
 
-/// <summary>Публичный контракт Gateway для заказов. Делегирует в OrdersApi через Refit.</summary>
+/// <summary>Exposes the public orders API and calls OrdersApi through Refit.</summary>
 [ApiController]
 [Route("api/orders")]
 [Produces("application/json")]
@@ -20,7 +20,7 @@ public class OrdersController : ControllerBase
         _ordersApi = ordersApi;
     }
 
-    /// <summary>Список заказов</summary>
+    /// <summary>List orders</summary>
     [HttpGet]
     [ProducesResponseType<ICollection<OrderSummaryDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetOrders(
@@ -32,7 +32,7 @@ public class OrdersController : ControllerBase
         return Ok(orders);
     }
 
-    /// <summary>Создать заказ</summary>
+    /// <summary>Create an order</summary>
     [HttpPost]
     [ProducesResponseType<OrderDetailDto>(StatusCodes.Status201Created)]
     public async Task<IActionResult> CreateOrder([FromBody] CreateOrderRequest body)
@@ -41,7 +41,7 @@ public class OrdersController : ControllerBase
         return CreatedAtAction(nameof(GetOrder), new { id = order.Id }, order);
     }
 
-    /// <summary>Получить заказ</summary>
+    /// <summary>Get an order</summary>
     [HttpGet("{id:guid}")]
     [ProducesResponseType<OrderDetailDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -58,7 +58,7 @@ public class OrdersController : ControllerBase
         }
     }
 
-    /// <summary>Отменить заказ</summary>
+    /// <summary>Cancel an order</summary>
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -80,7 +80,7 @@ public class OrdersController : ControllerBase
         }
     }
 
-    /// <summary>Обновить статус заказа</summary>
+    /// <summary>Update an order's status</summary>
     [HttpPut("{id:guid}/status")]
     [ProducesResponseType<OrderDetailDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

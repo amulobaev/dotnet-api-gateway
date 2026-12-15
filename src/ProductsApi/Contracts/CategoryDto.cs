@@ -1,4 +1,4 @@
 namespace ProductsApi.Contracts;
 
-/// <summary>Категория продуктов</summary>
+/// <summary>Product category.</summary>
 public record CategoryDto(Guid Id, string Name);

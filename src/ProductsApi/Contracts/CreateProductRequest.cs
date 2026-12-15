@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ProductsApi.Contracts;
 
-/// <summary>Запрос на создание продукта</summary>
+/// <summary>Request to create a product.</summary>
 public record CreateProductRequest(
     [Required, MinLength(1)] string Name,
     string? Description,

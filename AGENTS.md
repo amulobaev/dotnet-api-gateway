@@ -1,6 +1,6 @@
 # dotnet-api-example
 
-Write user-facing docs, including [README.md](README.md), in Russian. Keep agent instructions in concise English.
+Use English for documentation, code comments, API descriptions, sample data and commit messages. Keep agent instructions concise.
 `CLAUDE.md` imports this file. Keep shared rules here.
 
 ## Architecture

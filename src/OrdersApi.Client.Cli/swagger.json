@@ -10,13 +10,13 @@
         "tags": [
           "Orders"
         ],
-        "summary": "Список заказов",
+        "summary": "List orders",
         "operationId": "GetOrders",
         "parameters": [
           {
             "name": "status",
             "in": "query",
-            "description": "Фильтр по статусу: Pending, Confirmed, Shipped, Cancelled",
+            "description": "Filter by Pending, Confirmed, Shipped or Cancelled.",
             "schema": {
               "type": "string"
             }
@@ -24,7 +24,7 @@
           {
             "name": "customerId",
             "in": "query",
-            "description": "Фильтр по идентификатору покупателя",
+            "description": "Filter by customer ID.",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -51,10 +51,10 @@
         "tags": [
           "Orders"
         ],
-        "summary": "Создать заказ",
+        "summary": "Create an order",
         "operationId": "CreateOrder",
         "requestBody": {
-          "description": "Данные нового заказа",
+          "description": "Customer and line items for the new order.",
           "content": {
             "application/json": {
               "schema": {
@@ -102,13 +102,13 @@
         "tags": [
           "Orders"
         ],
-        "summary": "Получить заказ по идентификатору",
+        "summary": "Get an order by ID",
         "operationId": "GetOrder",
         "parameters": [
           {
             "name": "id",
             "in": "path",
-            "description": "Идентификатор заказа",
+            "description": "Order ID.",
             "required": true,
             "schema": {
               "type": "string",
@@ -143,14 +143,14 @@
         "tags": [
           "Orders"
         ],
-        "summary": "Отменить заказ",
-        "description": "Нельзя отменить заказ в статусе Shipped или Cancelled.",
+        "summary": "Cancel an order",
+        "description": "Orders that have already shipped or been cancelled cannot be cancelled again.",
         "operationId": "CancelOrder",
         "parameters": [
           {
             "name": "id",
             "in": "path",
-            "description": "Идентификатор заказа",
+            "description": "Order ID.",
             "required": true,
             "schema": {
               "type": "string",
@@ -190,14 +190,14 @@
         "tags": [
           "Orders"
         ],
-        "summary": "Обновить статус заказа",
-        "description": "Допустимые переходы: Pending→Confirmed, Confirmed→Shipped, Pending/Confirmed→Cancelled.",
+        "summary": "Update an order's status",
+        "description": "Confirm a pending order before shipping it. You can cancel a pending or confirmed order.",
         "operationId": "UpdateStatus",
         "parameters": [
           {
             "name": "id",
             "in": "path",
-            "description": "Идентификатор заказа",
+            "description": "Order ID.",
             "required": true,
             "schema": {
               "type": "string",
@@ -206,7 +206,7 @@
           }
         ],
         "requestBody": {
-          "description": "Целевой статус: Confirmed, Shipped или Cancelled",
+          "description": "Set the status to Confirmed, Shipped or Cancelled.",
           "content": {
             "application/json": {
               "schema": {
@@ -267,7 +267,7 @@
         "properties": {
           "customerId": {
             "type": "string",
-            "description": "Идентификатор покупателя",
+            "description": "Customer ID.",
             "format": "uuid"
           },
           "lines": {
@@ -275,24 +275,24 @@
             "items": {
               "$ref": "#/components/schemas/OrderLineDto"
             },
-            "description": "Позиции заказа (минимум одна)",
+            "description": "Order lines. Include at least one line.",
             "nullable": true
           }
         },
         "additionalProperties": false,
-        "description": "Запрос на создание заказа"
+        "description": "Request to create an order."
       },
       "OrderDetailDto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
-            "description": "Идентификатор заказа",
+            "description": "Order ID.",
             "format": "uuid"
           },
           "customerId": {
             "type": "string",
-            "description": "Идентификатор покупателя",
+            "description": "Customer ID.",
             "format": "uuid"
           },
           "status": {
@@ -300,12 +300,12 @@
           },
           "total": {
             "type": "number",
-            "description": "Итоговая сумма",
+            "description": "Order total.",
             "format": "double"
           },
           "createdAt": {
             "type": "string",
-            "description": "Дата и время создания",
+            "description": "Creation date and time.",
             "format": "date-time"
           },
           "lines": {
@@ -313,34 +313,34 @@
             "items": {
               "$ref": "#/components/schemas/OrderLineDto"
             },
-            "description": "Позиции заказа",
+            "description": "Order lines.",
             "nullable": true
           }
         },
         "additionalProperties": false,
-        "description": "Детальная информация о заказе, включая позиции"
+        "description": "Order details, including individual lines."
       },
       "OrderLineDto": {
         "type": "object",
         "properties": {
           "productId": {
             "type": "string",
-            "description": "Идентификатор товара",
+            "description": "Product ID.",
             "format": "uuid"
           },
           "quantity": {
             "type": "integer",
-            "description": "Количество (минимум 1)",
+            "description": "Number of units ordered. Specify at least one.",
             "format": "int32"
           },
           "unitPrice": {
             "type": "number",
-            "description": "Цена за единицу",
+            "description": "Price per unit.",
             "format": "double"
           }
         },
         "additionalProperties": false,
-        "description": "Позиция заказа"
+        "description": "A single order line."
       },
       "OrderStatus": {
         "enum": [
@@ -350,19 +350,19 @@
           "Cancelled"
         ],
         "type": "string",
-        "description": "Статус заказа"
+        "description": "Order status."
       },
       "OrderSummaryDto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
-            "description": "Идентификатор заказа",
+            "description": "Order ID.",
             "format": "uuid"
           },
           "customerId": {
             "type": "string",
-            "description": "Идентификатор покупателя",
+            "description": "Customer ID.",
             "format": "uuid"
           },
           "status": {
@@ -370,17 +370,17 @@
           },
           "total": {
             "type": "number",
-            "description": "Итоговая сумма",
+            "description": "Order total.",
             "format": "double"
           },
           "createdAt": {
             "type": "string",
-            "description": "Дата и время создания",
+            "description": "Creation date and time.",
             "format": "date-time"
           }
         },
         "additionalProperties": false,
-        "description": "Краткая информация о заказе"
+        "description": "Order summary."
       },
       "ProblemDetails": {
         "type": "object",
@@ -416,7 +416,7 @@
           "Cancelled"
         ],
         "type": "string",
-        "description": "Допустимые целевые статусы при ручном переходе (Pending недостижим вручную)"
+        "description": "Allowed target states. Only new orders can enter the Pending state."
       },
       "UpdateStatusRequest": {
         "type": "object",
@@ -426,7 +426,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Запрос на обновление статуса заказа"
+        "description": "Request to change the order status."
       }
     }
   }

@@ -1,32 +1,32 @@
 namespace ProductsApi.Models;
 
-/// <summary>Товар в каталоге.</summary>
+/// <summary>A product in the catalog.</summary>
 public class Product
 {
-    /// <summary>Уникальный идентификатор товара.</summary>
+    /// <summary>Unique product ID.</summary>
     public Guid Id { get; init; } = Guid.NewGuid();
 
-    /// <summary>Название товара.</summary>
+    /// <summary>Product name.</summary>
     public required string Name { get; set; }
 
-    /// <summary>Описание товара.</summary>
+    /// <summary>Product description.</summary>
     public string? Description { get; set; }
 
-    /// <summary>Цена товара.</summary>
+    /// <summary>Product price.</summary>
     public double Price { get; set; }
 
-    /// <summary>Количество единиц на складе.</summary>
+    /// <summary>Number of units in stock.</summary>
     public int StockQuantity { get; set; }
 
-    /// <summary>Идентификатор категории, к которой относится товар.</summary>
+    /// <summary>ID of the product's category.</summary>
     public Guid CategoryId { get; set; }
 
-    /// <summary>Артикул (Stock Keeping Unit).</summary>
+    /// <summary>Stock keeping unit (SKU).</summary>
     public string? Sku { get; set; }
 
-    /// <summary>Дата и время создания записи (UTC).</summary>
+    /// <summary>Creation date and time in UTC.</summary>
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
 
-    /// <summary>Дата и время последнего обновления записи (UTC).</summary>
+    /// <summary>Date and time of the last update in UTC.</summary>
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 }

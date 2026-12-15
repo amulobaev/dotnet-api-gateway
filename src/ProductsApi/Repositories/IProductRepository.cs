@@ -2,21 +2,21 @@ using ProductsApi.Models;
 
 namespace ProductsApi.Repositories;
 
-/// <summary>Хранилище продуктов и категорий</summary>
+/// <summary>Provides access to products and categories.</summary>
 public interface IProductRepository
 {
-    /// <summary>Список продуктов с опциональными фильтрами</summary>
+    /// <summary>Lists products that match the specified filters.</summary>
     IEnumerable<Product> GetAll(Guid? categoryId, bool? inStock, string? search);
 
-    /// <summary>Найти продукт по идентификатору</summary>
+    /// <summary>Finds a product by ID.</summary>
     Product? GetById(Guid id);
 
-    /// <summary>Добавить продукт</summary>
+    /// <summary>Adds a product to the catalog.</summary>
     Product Add(Product product);
 
-    /// <summary>Обновить поля продукта</summary>
+    /// <summary>Updates the specified product fields.</summary>
     Product? Update(Guid id, Action<Product> applyChanges);
 
-    /// <summary>Список всех категорий</summary>
+    /// <summary>Lists all product categories.</summary>
     IEnumerable<Category> GetAllCategories();
 }

@@ -1,14 +1,14 @@
 namespace OrdersApi.Models;
 
-/// <summary>Позиция заказа (доменная модель)</summary>
+/// <summary>A product, its quantity and its price at the time of the order.</summary>
 public class OrderLine
 {
-    /// <summary>Идентификатор товара</summary>
+    /// <summary>Product ID.</summary>
     public Guid ProductId { get; init; }
 
-    /// <summary>Количество единиц (минимум 1)</summary>
+    /// <summary>Number of units ordered. Specify at least one.</summary>
     public int Quantity { get; init; }
 
-    /// <summary>Цена за единицу на момент создания заказа</summary>
+    /// <summary>Unit price when the order was placed.</summary>
     public double UnitPrice { get; init; }
 }

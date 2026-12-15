@@ -9,7 +9,7 @@ public class ProductRepository : IProductRepository
     private readonly ConcurrentDictionary<Guid, Product> _products = new();
     private readonly ConcurrentDictionary<Guid, Category> _categories = new();
 
-    /// <summary>Инициализирует репозиторий с тестовыми данными</summary>
+    /// <summary>Populates the repository with sample data.</summary>
     public ProductRepository() => Seed();
 
     /// <inheritdoc/>
@@ -66,12 +66,12 @@ public class ProductRepository : IProductRepository
         var electronics = new Category
         {
             Id = new Guid("cccccccc-0000-0000-0000-000000000001"),
-            Name = "Электроника"
+            Name = "Electronics"
         };
         var accessories = new Category
         {
             Id = new Guid("cccccccc-0000-0000-0000-000000000002"),
-            Name = "Аксессуары"
+            Name = "Accessories"
         };
 
         _categories[electronics.Id] = electronics;
@@ -82,8 +82,8 @@ public class ProductRepository : IProductRepository
             new Product
             {
                 Id = new Guid("dddddddd-0000-0000-0000-000000000001"),
-                Name = "Ноутбук UltraBook 15",
-                Description = "Тонкий ноутбук с процессором Intel Core i7, 16 ГБ RAM, SSD 512 ГБ",
+                Name = "UltraBook 15 Laptop",
+                Description = "Slim laptop with an Intel Core i7 processor, 16 GB of RAM and a 512 GB SSD",
                 Price = 89_999,
                 StockQuantity = 15,
                 CategoryId = electronics.Id,
@@ -94,8 +94,8 @@ public class ProductRepository : IProductRepository
             new Product
             {
                 Id = new Guid("dddddddd-0000-0000-0000-000000000002"),
-                Name = "Монитор 27\" 4K",
-                Description = "IPS-матрица, 3840×2160, 60 Гц, USB-C",
+                Name = "27-inch 4K Monitor",
+                Description = "IPS panel, 3840 × 2160, 60 Hz, USB-C",
                 Price = 34_999,
                 StockQuantity = 8,
                 CategoryId = electronics.Id,
@@ -106,8 +106,8 @@ public class ProductRepository : IProductRepository
             new Product
             {
                 Id = new Guid("dddddddd-0000-0000-0000-000000000003"),
-                Name = "Беспроводная мышь Pro",
-                Description = "Эргономичная мышь, Bluetooth 5.0, до 70 часов без подзарядки",
+                Name = "Pro Wireless Mouse",
+                Description = "Ergonomic mouse with Bluetooth 5.0 and up to 70 hours of battery life",
                 Price = 2_499,
                 StockQuantity = 50,
                 CategoryId = accessories.Id,
@@ -118,8 +118,8 @@ public class ProductRepository : IProductRepository
             new Product
             {
                 Id = new Guid("dddddddd-0000-0000-0000-000000000004"),
-                Name = "USB-C хаб 7-в-1",
-                Description = "HDMI 4K, 3× USB-A, USB-C PD 100W, SD/microSD",
+                Name = "7-in-1 USB-C Hub",
+                Description = "HDMI 4K, 3× USB-A, 100 W USB-C Power Delivery, SD/microSD",
                 Price = 3_999,
                 StockQuantity = 30,
                 CategoryId = accessories.Id,
@@ -130,8 +130,8 @@ public class ProductRepository : IProductRepository
             new Product
             {
                 Id = new Guid("dddddddd-0000-0000-0000-000000000005"),
-                Name = "Механическая клавиатура TKL",
-                Description = "Tenkeyless, переключатели Cherry MX Red, RGB-подсветка",
+                Name = "TKL Mechanical Keyboard",
+                Description = "Tenkeyless layout, Cherry MX Red switches and RGB backlighting",
                 Price = 8_999,
                 StockQuantity = 0,
                 CategoryId = accessories.Id,

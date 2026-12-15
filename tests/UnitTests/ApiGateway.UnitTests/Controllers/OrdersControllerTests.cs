@@ -9,8 +9,8 @@ using Xunit;
 namespace ApiGateway.UnitTests.Controllers;
 
 /// <summary>
-/// Демонстрирует ключевое преимущество Refit-подхода:
-/// IOrdersApi — обычный C# интерфейс, мокается напрямую без MockHttpMessageHandler.
+/// Tests the gateway controller in isolation.
+/// Moq supplies the generated IOrdersApi interface without an HTTP handler.
 /// </summary>
 public class OrdersControllerTests
 {

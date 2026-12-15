@@ -1,14 +1,14 @@
 namespace OrdersApi.Models;
 
-/// <summary>Статус заказа</summary>
+/// <summary>Order status.</summary>
 public enum OrderStatus
 {
-    /// <summary>Ожидает подтверждения</summary>
+    /// <summary>Awaiting confirmation.</summary>
     Pending,
-    /// <summary>Подтверждён</summary>
+    /// <summary>Confirmed.</summary>
     Confirmed,
-    /// <summary>Отправлен</summary>
+    /// <summary>Shipped.</summary>
     Shipped,
-    /// <summary>Отменён</summary>
+    /// <summary>Cancelled.</summary>
     Cancelled
 }

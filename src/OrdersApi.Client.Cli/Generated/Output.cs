@@ -18,17 +18,17 @@ namespace OrdersApi.Client
     [System.CodeDom.Compiler.GeneratedCode("Refitter", "2.4.5.0")]
     public partial interface IOrdersApi
     {
-        /// <summary>Список заказов</summary>
-        /// <param name="status">Фильтр по статусу: Pending, Confirmed, Shipped, Cancelled</param>
-        /// <param name="customerId">Фильтр по идентификатору покупателя</param>
+        /// <summary>List orders</summary>
+        /// <param name="status">Filter by Pending, Confirmed, Shipped or Cancelled.</param>
+        /// <param name="customerId">Filter by customer ID.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">Thrown when the request returns a non-success status code.</exception>
         [Headers("Accept: application/json")]
         [Get("/api/orders")]
         Task<ICollection<OrderSummaryDto>> GetOrders([Query] string status, [Query] System.Guid? customerId);
 
-        /// <summary>Создать заказ</summary>
-        /// <param name="body">Данные нового заказа</param>
+        /// <summary>Create an order</summary>
+        /// <param name="body">Customer and line items for the new order.</param>
         /// <returns>Created</returns>
         /// <exception cref="ApiException">
         /// Thrown when the request returns a non-success status code:
@@ -47,8 +47,8 @@ namespace OrdersApi.Client
         [Post("/api/orders")]
         Task<OrderDetailDto> CreateOrder([Body] CreateOrderRequest body);
 
-        /// <summary>Получить заказ по идентификатору</summary>
-        /// <param name="id">Идентификатор заказа</param>
+        /// <summary>Get an order by ID</summary>
+        /// <param name="id">Order ID.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">
         /// Thrown when the request returns a non-success status code:
@@ -67,9 +67,9 @@ namespace OrdersApi.Client
         [Get("/api/orders/{id}")]
         Task<OrderDetailDto> GetOrder(System.Guid id);
 
-        /// <summary>Отменить заказ</summary>
-        /// <remarks>Нельзя отменить заказ в статусе Shipped или Cancelled.</remarks>
-        /// <param name="id">Идентификатор заказа</param>
+        /// <summary>Cancel an order</summary>
+        /// <remarks>Orders that have already shipped or been cancelled cannot be cancelled again.</remarks>
+        /// <param name="id">Order ID.</param>
         /// <returns>A <see cref="Task"/> that completes when the request is finished.</returns>
         /// <exception cref="ApiException">
         /// Thrown when the request returns a non-success status code:
@@ -92,10 +92,10 @@ namespace OrdersApi.Client
         [Delete("/api/orders/{id}")]
         Task CancelOrder(System.Guid id);
 
-        /// <summary>Обновить статус заказа</summary>
-        /// <remarks>Допустимые переходы: Pending→Confirmed, Confirmed→Shipped, Pending/Confirmed→Cancelled.</remarks>
-        /// <param name="id">Идентификатор заказа</param>
-        /// <param name="body">Целевой статус: Confirmed, Shipped или Cancelled</param>
+        /// <summary>Update an order's status</summary>
+        /// <remarks>Confirm a pending order before shipping it. You can cancel a pending or confirmed order.</remarks>
+        /// <param name="id">Order ID.</param>
+        /// <param name="body">Set the status to Confirmed, Shipped or Cancelled.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">
         /// Thrown when the request returns a non-success status code:
@@ -152,20 +152,20 @@ namespace OrdersApi.Client
     
 
     /// <summary>
-    /// Запрос на создание заказа
+    /// Request to create an order.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CreateOrderRequest
     {
 
         /// <summary>
-        /// Идентификатор покупателя
+        /// Customer ID.
         /// </summary>
         [JsonPropertyName("customerId")]
         public System.Guid CustomerId { get; set; }
 
         /// <summary>
-        /// Позиции заказа (минимум одна)
+        /// Order lines. Include at least one line.
         /// </summary>
         [JsonPropertyName("lines")]
         public ICollection<OrderLineDto> Lines { get; set; }
@@ -173,20 +173,20 @@ namespace OrdersApi.Client
     }
 
     /// <summary>
-    /// Детальная информация о заказе, включая позиции
+    /// Order details, including individual lines.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class OrderDetailDto
     {
 
         /// <summary>
-        /// Идентификатор заказа
+        /// Order ID.
         /// </summary>
         [JsonPropertyName("id")]
         public System.Guid Id { get; set; }
 
         /// <summary>
-        /// Идентификатор покупателя
+        /// Customer ID.
         /// </summary>
         [JsonPropertyName("customerId")]
         public System.Guid CustomerId { get; set; }
@@ -195,19 +195,19 @@ namespace OrdersApi.Client
 public OrderStatus Status { get; set; }
 
         /// <summary>
-        /// Итоговая сумма
+        /// Order total.
         /// </summary>
         [JsonPropertyName("total")]
         public double Total { get; set; }
 
         /// <summary>
-        /// Дата и время создания
+        /// Creation date and time.
         /// </summary>
         [JsonPropertyName("createdAt")]
         public System.DateTimeOffset CreatedAt { get; set; }
 
         /// <summary>
-        /// Позиции заказа
+        /// Order lines.
         /// </summary>
         [JsonPropertyName("lines")]
         public ICollection<OrderLineDto> Lines { get; set; }
@@ -215,26 +215,26 @@ public OrderStatus Status { get; set; }
     }
 
     /// <summary>
-    /// Позиция заказа
+    /// A single order line.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class OrderLineDto
     {
 
         /// <summary>
-        /// Идентификатор товара
+        /// Product ID.
         /// </summary>
         [JsonPropertyName("productId")]
         public System.Guid ProductId { get; set; }
 
         /// <summary>
-        /// Количество (минимум 1)
+        /// Number of units ordered. Specify at least one.
         /// </summary>
         [JsonPropertyName("quantity")]
         public int Quantity { get; set; }
 
         /// <summary>
-        /// Цена за единицу
+        /// Price per unit.
         /// </summary>
         [JsonPropertyName("unitPrice")]
         public double UnitPrice { get; set; }
@@ -242,7 +242,7 @@ public OrderStatus Status { get; set; }
     }
 
     /// <summary>
-    /// Статус заказа
+    /// Order status.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     [JsonConverter(typeof(JsonStringEnumConverter<OrderStatus>))]
@@ -264,20 +264,20 @@ public OrderStatus Status { get; set; }
     }
 
     /// <summary>
-    /// Краткая информация о заказе
+    /// Order summary.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class OrderSummaryDto
     {
 
         /// <summary>
-        /// Идентификатор заказа
+        /// Order ID.
         /// </summary>
         [JsonPropertyName("id")]
         public System.Guid Id { get; set; }
 
         /// <summary>
-        /// Идентификатор покупателя
+        /// Customer ID.
         /// </summary>
         [JsonPropertyName("customerId")]
         public System.Guid CustomerId { get; set; }
@@ -286,13 +286,13 @@ public OrderStatus Status { get; set; }
 public OrderStatus Status { get; set; }
 
         /// <summary>
-        /// Итоговая сумма
+        /// Order total.
         /// </summary>
         [JsonPropertyName("total")]
         public double Total { get; set; }
 
         /// <summary>
-        /// Дата и время создания
+        /// Creation date and time.
         /// </summary>
         [JsonPropertyName("createdAt")]
         public System.DateTimeOffset CreatedAt { get; set; }
@@ -300,7 +300,7 @@ public OrderStatus Status { get; set; }
     }
 
     /// <summary>
-    /// Допустимые целевые статусы при ручном переходе (Pending недостижим вручную)
+    /// Allowed target states. Only new orders can enter the Pending state.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     [JsonConverter(typeof(JsonStringEnumConverter<TargetOrderStatus>))]
@@ -319,7 +319,7 @@ public OrderStatus Status { get; set; }
     }
 
     /// <summary>
-    /// Запрос на обновление статуса заказа
+    /// Request to change the order status.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class UpdateStatusRequest

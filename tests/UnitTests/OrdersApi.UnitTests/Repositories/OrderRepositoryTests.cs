@@ -5,8 +5,8 @@ using Xunit;
 namespace OrdersApi.UnitTests.Repositories;
 
 /// <summary>
-/// OrderRepository тестируется напрямую — моки не нужны.
-/// Seed создаёт 4 заказа:
+/// Exercises the in-memory OrderRepository directly.
+/// Each test starts with four orders split between two customers.
 ///   customer1: Pending, Confirmed
 ///   customer2: Shipped, Cancelled
 /// </summary>
@@ -55,7 +55,7 @@ public class OrderRepositoryTests
     [Fact]
     public void GetAll_InvalidStatusString_ReturnsAllOrders()
     {
-        // неизвестный статус игнорируется — TryParse вернёт false
+        // An unrecognized status leaves the results unfiltered.
         Assert.Equal(4, _sut.GetAll("NonExistentStatus", null).Count());
     }
 
@@ -116,7 +116,7 @@ public class OrderRepositoryTests
     [Fact]
     public void UpdateStatus_UnknownId_DoesNotThrow()
     {
-        // не должен бросать исключение
+        // An unknown ID should leave the repository unchanged.
         _sut.UpdateStatus(Guid.NewGuid(), OrderStatus.Confirmed);
     }
 }

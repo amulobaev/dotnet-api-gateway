@@ -1,23 +1,23 @@
 namespace OrdersApi.Models;
 
-/// <summary>Заказ (доменная модель)</summary>
+/// <summary>An order and its line items.</summary>
 public class Order
 {
-    /// <summary>Идентификатор заказа</summary>
+    /// <summary>Order ID.</summary>
     public Guid Id { get; init; } = Guid.NewGuid();
 
-    /// <summary>Идентификатор покупателя</summary>
+    /// <summary>Customer ID.</summary>
     public Guid CustomerId { get; init; }
 
-    /// <summary>Текущий статус заказа</summary>
+    /// <summary>Current order status.</summary>
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
 
-    /// <summary>Позиции заказа</summary>
+    /// <summary>Order lines.</summary>
     public List<OrderLine> Lines { get; init; } = [];
 
-    /// <summary>Итоговая сумма — вычисляется из позиций</summary>
+    /// <summary>Sum of the quantity times the unit price for each line.</summary>
     public double Total => Lines.Sum(l => l.Quantity * l.UnitPrice);
 
-    /// <summary>Дата и время создания</summary>
+    /// <summary>Creation date and time.</summary>
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
 }

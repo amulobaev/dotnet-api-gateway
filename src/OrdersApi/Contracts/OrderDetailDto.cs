@@ -2,13 +2,13 @@ using OrdersApi.Models;
 
 namespace OrdersApi.Contracts;
 
-/// <summary>Детальная информация о заказе, включая позиции</summary>
-/// <param name="Id">Идентификатор заказа</param>
-/// <param name="CustomerId">Идентификатор покупателя</param>
-/// <param name="Status">Текущий статус заказа</param>
-/// <param name="Total">Итоговая сумма</param>
-/// <param name="CreatedAt">Дата и время создания</param>
-/// <param name="Lines">Позиции заказа</param>
+/// <summary>Order details, including individual lines.</summary>
+/// <param name="Id">Order ID.</param>
+/// <param name="CustomerId">Customer ID.</param>
+/// <param name="Status">Current order status.</param>
+/// <param name="Total">Order total.</param>
+/// <param name="CreatedAt">Creation date and time.</param>
+/// <param name="Lines">Order lines.</param>
 public record OrderDetailDto(
     Guid Id,
     Guid CustomerId,

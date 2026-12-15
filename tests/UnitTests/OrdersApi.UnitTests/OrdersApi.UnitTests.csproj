@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Нужен для OkObjectResult, NotFoundResult и т.д. в тестах -->
+    <!-- Provides MVC result types such as OkObjectResult and NotFoundResult for the tests. -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 

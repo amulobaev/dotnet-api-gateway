@@ -5,7 +5,7 @@ using OrdersApi.Repositories;
 
 namespace OrdersApi.Controllers;
 
-/// <summary>Управление заказами</summary>
+/// <summary>Manage orders.</summary>
 [ApiController]
 [Route("api/orders")]
 [Produces("application/json")]
@@ -20,9 +20,9 @@ public class OrdersController : ControllerBase
         _repository = repository;
     }
 
-    /// <summary>Список заказов</summary>
-    /// <param name="status">Фильтр по статусу: Pending, Confirmed, Shipped, Cancelled</param>
-    /// <param name="customerId">Фильтр по идентификатору покупателя</param>
+    /// <summary>List orders</summary>
+    /// <param name="status">Filter by Pending, Confirmed, Shipped or Cancelled.</param>
+    /// <param name="customerId">Filter by customer ID.</param>
     [HttpGet]
     [ProducesResponseType<IEnumerable<OrderSummaryDto>>(StatusCodes.Status200OK)]
     public IActionResult GetOrders([FromQuery] string? status, [FromQuery] Guid? customerId)
@@ -31,8 +31,8 @@ public class OrdersController : ControllerBase
         return Ok(orders.Select(ToSummary));
     }
 
-    /// <summary>Получить заказ по идентификатору</summary>
-    /// <param name="id">Идентификатор заказа</param>
+    /// <summary>Get an order by ID</summary>
+    /// <param name="id">Order ID.</param>
     [HttpGet("{id:guid}")]
     [ProducesResponseType<OrderDetailDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -42,8 +42,8 @@ public class OrdersController : ControllerBase
         return order is null ? NotFound() : Ok(ToDetail(order));
     }
 
-    /// <summary>Создать заказ</summary>
-    /// <param name="request">Данные нового заказа</param>
+    /// <summary>Create an order</summary>
+    /// <param name="request">Customer and line items for the new order.</param>
     [HttpPost]
     [ProducesResponseType<OrderDetailDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -61,11 +61,11 @@ public class OrdersController : ControllerBase
         return CreatedAtAction(nameof(GetOrder), new { id = order.Id }, ToDetail(order));
     }
 
-    /// <summary>Обновить статус заказа</summary>
-    /// <param name="id">Идентификатор заказа</param>
-    /// <param name="request">Целевой статус: Confirmed, Shipped или Cancelled</param>
+    /// <summary>Update an order's status</summary>
+    /// <param name="id">Order ID.</param>
+    /// <param name="request">Set the status to Confirmed, Shipped or Cancelled.</param>
     /// <remarks>
-    /// Допустимые переходы: Pending→Confirmed, Confirmed→Shipped, Pending/Confirmed→Cancelled.
+    /// Confirm a pending order before shipping it. You can cancel a pending or confirmed order.
     /// </remarks>
     [HttpPut("{id:guid}/status")]
     [ProducesResponseType<OrderDetailDto>(StatusCodes.Status200OK)]
@@ -85,9 +85,9 @@ public class OrdersController : ControllerBase
         return Ok(ToDetail(order));
     }
 
-    /// <summary>Отменить заказ</summary>
-    /// <param name="id">Идентификатор заказа</param>
-    /// <remarks>Нельзя отменить заказ в статусе Shipped или Cancelled.</remarks>
+    /// <summary>Cancel an order</summary>
+    /// <param name="id">Order ID.</param>
+    /// <remarks>Orders that have already shipped or been cancelled cannot be cancelled again.</remarks>
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

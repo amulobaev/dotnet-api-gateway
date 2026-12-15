@@ -5,7 +5,7 @@ using ProductsApi.Repositories;
 
 namespace ProductsApi.Controllers;
 
-/// <summary>Управление продуктами</summary>
+/// <summary>Manage products.</summary>
 [ApiController]
 [Route("api/products")]
 [Produces("application/json")]
@@ -20,10 +20,10 @@ public class ProductsController : ControllerBase
         _repository = repository;
     }
 
-    /// <summary>Список продуктов</summary>
-    /// <param name="categoryId">Фильтр по категории</param>
-    /// <param name="inStock">true — только в наличии, false — только отсутствующие</param>
-    /// <param name="search">Поиск по названию, описанию или SKU</param>
+    /// <summary>List products</summary>
+    /// <param name="categoryId">Filter by category ID.</param>
+    /// <param name="inStock">Use true for in-stock products or false for out-of-stock products. Omit to include both.</param>
+    /// <param name="search">Search the product name, description or SKU.</param>
     [HttpGet]
     [ProducesResponseType<IEnumerable<ProductSummaryDto>>(StatusCodes.Status200OK)]
     public IActionResult GetProducts(
@@ -35,8 +35,8 @@ public class ProductsController : ControllerBase
         return Ok(products.Select(ToSummary));
     }
 
-    /// <summary>Получить продукт по идентификатору</summary>
-    /// <param name="id">Идентификатор продукта</param>
+    /// <summary>Get a product by ID</summary>
+    /// <param name="id">Product ID.</param>
     [HttpGet("{id:guid}")]
     [ProducesResponseType<ProductDetailDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -46,8 +46,8 @@ public class ProductsController : ControllerBase
         return product is null ? NotFound() : Ok(ToDetail(product));
     }
 
-    /// <summary>Добавить продукт</summary>
-    /// <param name="request">Данные нового продукта</param>
+    /// <summary>Create a product</summary>
+    /// <param name="request">Details of the new product.</param>
     [HttpPost]
     [ProducesResponseType<ProductDetailDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -67,9 +67,9 @@ public class ProductsController : ControllerBase
         return CreatedAtAction(nameof(GetProduct), new { id = product.Id }, ToDetail(product));
     }
 
-    /// <summary>Обновить продукт</summary>
-    /// <param name="id">Идентификатор продукта</param>
-    /// <param name="request">Поля для обновления (null-поля игнорируются)</param>
+    /// <summary>Update a product</summary>
+    /// <param name="id">Product ID.</param>
+    /// <param name="request">Fields to update. Null values leave existing fields unchanged.</param>
     [HttpPut("{id:guid}")]
     [ProducesResponseType<ProductDetailDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -86,9 +86,9 @@ public class ProductsController : ControllerBase
         return product is null ? NotFound() : Ok(ToDetail(product));
     }
 
-    /// <summary>Обновить остаток продукта</summary>
-    /// <param name="id">Идентификатор продукта</param>
-    /// <param name="request">Новое абсолютное значение остатка</param>
+    /// <summary>Set the stock quantity</summary>
+    /// <param name="id">Product ID.</param>
+    /// <param name="request">New total quantity in stock.</param>
     [HttpPut("{id:guid}/stock")]
     [ProducesResponseType<ProductDetailDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

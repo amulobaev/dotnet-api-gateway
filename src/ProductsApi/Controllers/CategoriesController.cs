@@ -4,7 +4,7 @@ using ProductsApi.Repositories;
 
 namespace ProductsApi.Controllers;
 
-/// <summary>Категории продуктов</summary>
+/// <summary>Manage product categories.</summary>
 [ApiController]
 [Route("api/categories")]
 [Produces("application/json")]
@@ -19,7 +19,7 @@ public class CategoriesController : ControllerBase
         _repository = repository;
     }
 
-    /// <summary>Список всех категорий</summary>
+    /// <summary>List all categories</summary>
     [HttpGet]
     [ProducesResponseType<IEnumerable<CategoryDto>>(StatusCodes.Status200OK)]
     public IActionResult GetCategories()

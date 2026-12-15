@@ -1,6 +1,6 @@
 namespace ProductsApi.Contracts;
 
-/// <summary>Краткая информация о продукте</summary>
+/// <summary>Product summary.</summary>
 public record ProductSummaryDto(
     Guid Id,
     string Name,

@@ -8,7 +8,7 @@ public class OrderRepository : IOrderRepository
 {
     private readonly ConcurrentDictionary<Guid, Order> _store = new();
 
-    /// <summary>Инициализирует репозиторий с тестовыми данными</summary>
+    /// <summary>Populates the repository with sample data.</summary>
     public OrderRepository() => Seed();
 
     /// <inheritdoc/>

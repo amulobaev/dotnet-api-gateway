@@ -1,12 +1,12 @@
 ﻿namespace OrdersApi.Contracts;
 
-/// <summary>Допустимые целевые статусы при ручном переходе (Pending недостижим вручную)</summary>
+/// <summary>Allowed target states. Only new orders can enter the Pending state.</summary>
 public enum TargetOrderStatus
 {
-    /// <summary>Подтверждён</summary>
+    /// <summary>Confirmed.</summary>
     Confirmed,
-    /// <summary>Отправлен</summary>
+    /// <summary>Shipped.</summary>
     Shipped,
-    /// <summary>Отменён</summary>
+    /// <summary>Cancelled.</summary>
     Cancelled
 }

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ProductsApi.Contracts;
 
-/// <summary>Запрос на обновление продукта (все поля опциональны)</summary>
+/// <summary>Request to update a product. All fields are optional.</summary>
 public record UpdateProductRequest(
     [MinLength(1)] string? Name,
     string? Description,
